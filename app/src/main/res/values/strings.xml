@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">RayBan Discord</string>
+    <string name="notification_channel_name">Transmisión Ray-Ban Meta</string>
+    <string name="notification_channel_description">Mantiene activa la señal de tus gafas y el servidor Wi-Fi para OBS y Discord.</string>
+    <string name="notification_title">Transmisión activa</string>
+    <string name="notification_body">Ray-Ban Meta conectadas. Toca para volver a la vista.</string>
+    <string name="error_permissions_required">Necesitas conceder los permisos de Bluetooth para conectar con tus gafas.</string>
+    <string name="error_camera_permission_denied">Permiso de cámara denegado en Meta AI. Acéptalo para transmitir.</string>
+    <string name="error_device_update_required">Las gafas %1$s necesitan una actualización en Meta AI.</string>
+</resources>
