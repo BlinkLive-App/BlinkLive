@@ -26,7 +26,7 @@ Aplicación Android nativa (Kotlin + Jetpack Compose) construida con el **Meta W
 
 ## Instalar la app
 
-1. En el móvil, abre [Releases](https://github.com/AwakeDevil/BlinkLive/releases) y descarga el archivo `.apk` más reciente.
+1. En el móvil, abre [Releases](https://github.com/BlinkLive-App/BlinkLive/releases) y descarga el archivo `.apk` más reciente.
 2. Ábrelo y acepta la instalación. Si Android te lo pide, permite *"Instalar apps desconocidas"*.
 
 ---
