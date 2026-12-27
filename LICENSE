@@ -1,6 +1,5 @@
 Non-Commercial Source-Available License with Mandatory Attribution
 Copyright (c) 2026 AwakeDevil (https://github.com/AwakeDevil)
-Copyright (c) 2026 oscarlosu-lab (https://github.com/oscarlosu-lab)
 All rights reserved.
 
 1. Permitted Uses (Personal & Non-Commercial Open Source Only)
@@ -18,7 +17,7 @@ You may NOT use, reproduce, distribute, sublicense, embed, host as a service
 (SaaS/PaaS/cloud relay), or create derivative works from this software — in
 whole or in part — in any commercial software, proprietary product, paid tool,
 internal business/enterprise deployment, or revenue-generating service without
-a separate, explicit written commercial license signed by oscarlosu-lab.
+a separate, explicit written commercial license signed by AwakeDevil.
 
 3. Mandatory Attribution (Full or Partial Use)
 If you use, copy, modify, or distribute this software, OR ANY PORTION OR
@@ -26,7 +25,7 @@ MODULE OF THIS CODE, you MUST preserve all original copyright notices and
 provide clear, prominent attribution to the original author:
   - In source files: retain this Copyright & Attribution notice.
   - In documentation / README / UI "About" screens: credit
-    "oscarlosu-lab (https://github.com/oscarlosu-lab)".
+    "AwakeDevil (https://github.com/AwakeDevil)".
 
 4. No Warranty & No Liability
 THIS SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
@@ -38,4 +37,4 @@ LIABILITY ARISING FROM OUT OF OR IN CONNECTION WITH THE SOFTWARE.
 ---
 Note: This is a custom Non-Commercial Source-Available license (not an OSI-approved
 open-source license, as it restricts commercial use). For commercial licensing
-inquiries, contact oscarlosu-lab via GitHub.
+inquiries, contact AwakeDevil via GitHub.

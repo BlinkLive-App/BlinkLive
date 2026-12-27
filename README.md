@@ -1,7 +1,5 @@
 # BlinkLive (Android)
 
-[![Ko-fi](https://img.shields.io/badge/Ko--fi-Apoyar-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/oscarlosu)
-
 > **Versión de prueba.** Ya se ha visto el vídeo en directo con unas gafas reales. El uso prolongado, Discord y OBS están pendientes de comprobar.
 
 Aplicación Android nativa (Kotlin + Jetpack Compose) construida con el **Meta Wearables Device Access Toolkit (DAT) v1.2.0** para transmitir la cámara POV de tus **Ray-Ban Meta Gen 3** en:
