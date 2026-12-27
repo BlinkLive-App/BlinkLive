@@ -21,12 +21,16 @@ import com.meta.wearable.dat.core.types.DeviceSessionError
 import com.meta.wearable.dat.core.types.Permission
 import com.meta.wearable.dat.core.types.PermissionStatus
 import com.raybandiscord.stream.R
+import com.raybandiscord.stream.errors.userMessage
 import com.raybandiscord.stream.wearables.WearablesViewModel
 import java.io.ByteArrayOutputStream
 import java.io.Closeable
 import java.util.concurrent.atomic.AtomicBoolean
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -35,6 +39,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 class StreamViewModel(
     application: Application,
@@ -44,6 +49,9 @@ class StreamViewModel(
   companion object {
     private const val TAG = "RayBanStreamVM"
     private const val DEFAULT_WIFI_PORT = 8080
+    const val MAX_CONNECTION_ATTEMPTS = 3
+    private const val CONNECTION_TIMEOUT_MS = 30_000L
+    private const val ERROR_GRACE_MS = 250L
   }
 
   private val _uiState = MutableStateFlow(StreamUiState(wifiPort = DEFAULT_WIFI_PORT))
@@ -70,6 +78,7 @@ class StreamViewModel(
   private var restartStreamAfterStop = false
   private var foregroundServiceRunning = false
 
+  private var connectJob: Job? = null
   private var sessionStateJob: Job? = null
   private var sessionErrorJob: Job? = null
   private var streamStateJob: Job? = null
@@ -131,27 +140,81 @@ class StreamViewModel(
   }
 
   private fun startSessionInternal() {
-    _uiState.update { it.copy(isDatAppUpdateRequired = false) }
-    Wearables.createSession(wearablesViewModel.deviceSelector)
-        .onSuccess { created ->
-          session = created
-          observeSession(created)
-          _uiState.update { it.copy(sessionState = DeviceSessionState.STARTING) }
-          created.start()
-        }
-        .onFailure { error, _ ->
-          autoStartStreamWhenReady = false
-          Log.e(TAG, "No se pudo crear sesión: ${error.description}")
-          _uiState.update {
-            it.copy(
-                isDatAppUpdateRequired =
-                    it.isDatAppUpdateRequired ||
-                        error == DeviceSessionError.DAT_APP_ON_THE_GLASSES_UPDATE_REQUIRED,
-            )
+    if (connectJob?.isActive == true) return
+    _uiState.update {
+      it.copy(
+          isDatAppUpdateRequired = false,
+          sessionState = DeviceSessionState.STARTING,
+          connectionAttempt = 1,
+      )
+    }
+    connectJob = viewModelScope.launch {
+      val result =
+          connectWithRetry(maxAttempts = MAX_CONNECTION_ATTEMPTS) { attempt ->
+            _uiState.update { it.copy(connectionAttempt = attempt) }
+            openSession()
           }
-          wearablesViewModel.setError(error.getLocalizedDescription(getApplication()))
-          cleanupSession()
-        }
+      if (result is ConnectionResult.Failed) {
+        autoStartStreamWhenReady = false
+        cleanupSession()
+        reportSessionError(result.error)
+      }
+    }
+  }
+
+  /** Un único intento: espera a que las gafas acepten la sesión, la cierren o no respondan. */
+  private suspend fun openSession(): ConnectionResult {
+    var failure: DeviceSessionError? = null
+    val created =
+        Wearables.createSession(wearablesViewModel.deviceSelector)
+            .onFailure { error, _ -> failure = error }
+            .getOrNull() ?: return ConnectionResult.Failed(failure)
+    session = created
+
+    var connected = false
+    try {
+      connected = coroutineScope {
+        // Sin esperar al despachador, para no perder un error emitido nada más arrancar.
+        val errors =
+            launch(start = CoroutineStart.UNDISPATCHED) {
+              created.errors.collect { error ->
+                Log.w(TAG, "Fallo al conectar: ${error.description}")
+                failure = error
+              }
+            }
+        created.start()
+        val outcome =
+            withTimeoutOrNull(CONNECTION_TIMEOUT_MS) {
+              created.state.first {
+                it == DeviceSessionState.STARTED || it == DeviceSessionState.STOPPED
+              }
+            }
+        // El motivo del cierre puede llegar justo después del cambio de estado.
+        if (outcome == DeviceSessionState.STOPPED && failure == null) delay(ERROR_GRACE_MS)
+        errors.cancel()
+        outcome == DeviceSessionState.STARTED
+      }
+    } finally {
+      // También al cancelar: una sesión a medias impediría abrir la siguiente.
+      if (!connected) {
+        created.stop()
+        if (session === created) session = null
+      }
+    }
+    if (!connected) return ConnectionResult.Failed(failure)
+    observeSession(created)
+    return ConnectionResult.Connected
+  }
+
+  private fun reportSessionError(error: DeviceSessionError?) {
+    Log.e(TAG, "Error de sesión: ${error?.description ?: "sin respuesta de las gafas"}")
+    if (error == DeviceSessionError.DAT_APP_ON_THE_GLASSES_UPDATE_REQUIRED) {
+      _uiState.update { it.copy(isDatAppUpdateRequired = true) }
+    }
+    wearablesViewModel.setError(
+        error?.userMessage(getApplication())
+            ?: getApplication<Application>().getString(R.string.error_glasses_no_response),
+    )
   }
 
   private fun observeSession(activeSession: DeviceSession) {
@@ -173,23 +236,19 @@ class StreamViewModel(
     }
     sessionErrorJob?.cancel()
     sessionErrorJob = viewModelScope.launch {
-      activeSession.errors.collect { error ->
-        Log.e(TAG, "Error de sesión: ${error.description}")
-        _uiState.update {
-          it.copy(
-              isDatAppUpdateRequired =
-                  it.isDatAppUpdateRequired ||
-                      error == DeviceSessionError.DAT_APP_ON_THE_GLASSES_UPDATE_REQUIRED,
-          )
-        }
-        wearablesViewModel.setError(error.getLocalizedDescription(getApplication()))
-      }
+      activeSession.errors.collect(::reportSessionError)
     }
   }
 
   fun stopSession() {
     autoStartStreamWhenReady = false
     restartStreamAfterStop = false
+    if (connectJob?.isActive == true) {
+      // Aún no había conectado: se abandona también el resto de intentos.
+      connectJob?.cancel()
+      cleanupSession()
+      return
+    }
     val current = session ?: return
     _uiState.update {
       it.copy(
@@ -239,7 +298,7 @@ class StreamViewModel(
             }
             .onFailure { error, _ ->
               Log.e(TAG, "Error comprobando permiso de cámara: ${error.description}")
-              wearablesViewModel.setError(error.getLocalizedDescription(getApplication()))
+              wearablesViewModel.setError(error.userMessage(getApplication()))
             }
       } finally {
         _uiState.update { it.copy(isStartingStream = false) }
@@ -291,13 +350,13 @@ class StreamViewModel(
           syncForegroundService()
           addedStream.start().onFailure { error, _ ->
             Log.e(TAG, "No se pudo iniciar el stream: ${error.description}")
-            wearablesViewModel.setError(error.getLocalizedDescription(getApplication()))
+            wearablesViewModel.setError(error.userMessage(getApplication()))
             clearStreamResources()
           }
         }
         .onFailure { error, _ ->
           Log.e(TAG, "No se pudo añadir la cámara: ${error.description}")
-          wearablesViewModel.setError(error.getLocalizedDescription(getApplication()))
+          wearablesViewModel.setError(error.userMessage(getApplication()))
           syncForegroundService()
         }
   }
@@ -347,7 +406,7 @@ class StreamViewModel(
     streamErrorJob = viewModelScope.launch {
       activeStream.errorStream.collect { error ->
         Log.e(TAG, "Error de stream: ${error.description}")
-        wearablesViewModel.setError(error.getLocalizedDescription(getApplication()))
+        wearablesViewModel.setError(error.userMessage(getApplication()))
       }
     }
   }

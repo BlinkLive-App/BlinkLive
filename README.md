@@ -16,6 +16,7 @@ Aplicación Android nativa (Kotlin + Jetpack Compose) construida con el **Meta W
   2. Ve a **Ajustes → Información de la app**.
   3. Pulsa **5 veces** sobre el número de versión.
   4. Activa el interruptor **Modo Desarrollador**.
+- **Cuenta de desarrollador verificada:** desde el 9 de diciembre de 2026 Meta la exige para activar el Modo Desarrollador. En el [Wearables Developer Center](https://wearables.developer.meta.com/docs/develop/verification/), verifica tu identidad en **Team → Verification** y vincula la cuenta que usas en Meta AI en **Team → Members → Connect**.
 
 ---
 

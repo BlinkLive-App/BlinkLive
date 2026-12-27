@@ -41,10 +41,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.raybandiscord.stream.R
 import com.raybandiscord.stream.ui.theme.AppColors
 import com.raybandiscord.stream.wearables.WearablesUiState
 
@@ -54,6 +56,7 @@ fun HomeScreen(
     onConnectClick: () -> Unit,
     onOpenGuide: () -> Unit,
     onOpenSimulator: () -> Unit,
+    onOpenRegistrationHelp: () -> Unit,
 ) {
   Box(
       modifier =
@@ -201,6 +204,14 @@ fun HomeScreen(
             color = AppColors.WarningAmber,
             fontSize = 13.sp,
             textAlign = TextAlign.Center,
+        )
+      }
+
+      TextButton(onClick = onOpenRegistrationHelp) {
+        Text(
+            text = stringResource(R.string.registration_help_link),
+            color = AppColors.TextSecondary,
+            fontSize = 14.sp,
         )
       }
 

@@ -8,4 +8,26 @@
     <string name="error_permissions_required">Necesitas conceder los permisos de Bluetooth para conectar con tus gafas.</string>
     <string name="error_camera_permission_denied">Permiso de cámara denegado en Meta AI. Acéptalo para transmitir.</string>
     <string name="error_device_update_required">Las gafas %1$s necesitan una actualización en Meta AI.</string>
+    <string name="error_no_glasses">No encuentro tus gafas. Ábrelas, póntelas y comprueba en Meta AI que salen conectadas.</string>
+    <string name="error_glasses_not_worn">Ponte las gafas y vuelve a intentarlo.</string>
+    <string name="error_glasses_folded">Las gafas están plegadas. Ábrelas y póntelas para seguir.</string>
+    <string name="error_glasses_lost">Se ha perdido la conexión con las gafas. Póntelas, acerca el móvil y vuelve a intentarlo.</string>
+    <string name="error_glasses_no_response">Las gafas no responden. Póntelas, abre Meta AI para comprobar que salen conectadas y vuelve a intentarlo.</string>
+    <string name="error_meta_ai_not_connected">Meta AI no está conectada a tus gafas. Ábrela, espera a que salgan conectadas y vuelve a intentarlo.</string>
+    <string name="error_meta_ai_missing">Falta la app Meta AI. Instálala desde Google Play y empareja tus gafas.</string>
+    <string name="error_glasses_hot">Las gafas están demasiado calientes. Déjalas enfriar unos minutos y prueba con una calidad más baja.</string>
+    <string name="error_glasses_battery">Las gafas tienen poca batería. Cárgalas en su funda y vuelve a intentarlo.</string>
+    <string name="error_glasses_app_update_required">Tus gafas necesitan una actualización. Instálala desde Meta AI y vuelve a intentarlo.</string>
+    <string name="error_app_outdated">Esta versión de la app es demasiado antigua para tus gafas. Instala la más reciente.</string>
+    <string name="error_not_registered">La app no está conectada con Meta AI. Pulsa «Conectar con Meta AI» primero.</string>
+    <string name="error_video_interrupted">Se ha cortado el vídeo de las gafas. Acerca el móvil o elige una calidad más baja y vuelve a intentarlo.</string>
+    <string name="error_permission_in_progress">Hay un permiso pendiente en Meta AI. Respóndelo y vuelve aquí.</string>
+    <string name="error_permission_timeout">Meta AI no ha respondido a tiempo. Vuelve a intentarlo y acepta el permiso de cámara.</string>
+    <string name="error_registration_rejected">Meta AI no ha dejado conectar la app con tus gafas.</string>
+    <string name="registration_help_link">¿Meta AI no te deja conectar?</string>
+    <string name="registration_help_title">Si Meta AI no te deja conectar</string>
+    <string name="registration_help_body">Revisa estos pasos en orden:\n\n1. Verifica tu identidad en la web de desarrolladores de Meta (Team → Verification). Meta lo exige desde diciembre de 2026.\n\n2. En esa misma web, vincula la cuenta que usas en Meta AI (Team → Members → Connect).\n\n3. En Meta AI, entra en Ajustes → Información de la app, pulsa 5 veces sobre la versión y activa el Modo Desarrollador.\n\n4. Actualiza Meta AI y las gafas.\n\nDespués cierra las dos apps y vuelve a conectar.</string>
+    <string name="registration_help_dismiss">Entendido</string>
+    <string name="session_connecting">Conectando con las gafas…</string>
+    <string name="session_retrying">Reintentando la conexión (%1$d de %2$d)…</string>
 </resources>

@@ -70,6 +70,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -77,7 +78,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.meta.wearable.dat.camera.types.VideoQuality
 import com.meta.wearable.dat.core.session.DeviceSessionState
+import com.raybandiscord.stream.R
 import com.raybandiscord.stream.stream.StreamUiState
+import com.raybandiscord.stream.stream.StreamViewModel
 import com.raybandiscord.stream.ui.theme.AppColors
 import com.raybandiscord.stream.wearables.WearablesUiState
 import kotlinx.coroutines.delay
@@ -438,7 +441,16 @@ fun StreamScreen(
               Spacer(modifier = Modifier.width(12.dp))
               val label =
                   when (streamState.sessionState) {
-                    DeviceSessionState.STARTING -> "Conectando con las gafas..."
+                    DeviceSessionState.STARTING ->
+                        if (streamState.connectionAttempt > 1) {
+                          stringResource(
+                              R.string.session_retrying,
+                              streamState.connectionAttempt,
+                              StreamViewModel.MAX_CONNECTION_ATTEMPTS,
+                          )
+                        } else {
+                          stringResource(R.string.session_connecting)
+                        }
                     DeviceSessionState.STOPPING -> "Desconectando..."
                     else -> "Abriendo cámara..."
                   }
@@ -487,15 +499,20 @@ fun StreamScreen(
               )
             }
             if (streamState.hasSession) {
+              val isConnecting = streamState.sessionState == DeviceSessionState.STARTING
               OutlinedButton(
                   onClick = onEndSession,
-                  enabled = !streamState.isBusy,
+                  enabled = !streamState.isBusy || isConnecting,
                   modifier = Modifier.weight(1f).height(46.dp),
                   shape = RoundedCornerShape(13.dp),
                   border = BorderStroke(1.dp, AppColors.CardStroke),
                   colors = ButtonDefaults.outlinedButtonColors(contentColor = AppColors.TextSecondary),
               ) {
-                Text(text = "Cerrar sesión", fontSize = 14.sp, maxLines = 1)
+                Text(
+                    text = if (isConnecting) "Cancelar" else "Cerrar sesión",
+                    fontSize = 14.sp,
+                    maxLines = 1,
+                )
               }
             } else {
               OutlinedButton(
