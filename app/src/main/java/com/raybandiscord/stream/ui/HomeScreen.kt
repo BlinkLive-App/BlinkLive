@@ -1,6 +1,7 @@
 package com.raybandiscord.stream.ui
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -25,7 +26,6 @@ import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.rounded.Link
-import androidx.compose.material.icons.rounded.Videocam
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -41,6 +41,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -85,16 +86,15 @@ fun HomeScreen(
                   .clip(RoundedCornerShape(24.dp))
                   .background(
                       Brush.linearGradient(
-                          colors = listOf(AppColors.Blurple, Color(0xFF3E4AC8)),
+                          colors = listOf(Color(0xFF1B2436), Color(0xFF080C14)),
                       ),
                   ),
           contentAlignment = Alignment.Center,
       ) {
-        Icon(
-            imageVector = Icons.Rounded.Videocam,
+        Image(
+            painter = painterResource(R.drawable.ic_launcher_foreground),
             contentDescription = null,
-            tint = Color.White,
-            modifier = Modifier.size(44.dp),
+            modifier = Modifier.size(124.dp),
         )
       }
 
@@ -103,7 +103,7 @@ fun HomeScreen(
           verticalArrangement = Arrangement.spacedBy(8.dp),
       ) {
         Text(
-            text = "RayBan Discord Stream",
+            text = stringResource(R.string.app_name),
             color = AppColors.TextPrimary,
             fontSize = 26.sp,
             fontWeight = FontWeight.Bold,

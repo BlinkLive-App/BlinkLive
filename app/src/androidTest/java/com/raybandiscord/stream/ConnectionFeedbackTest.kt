@@ -4,6 +4,7 @@ import android.Manifest
 import android.app.Activity
 import android.app.Application
 import android.content.Intent
+import android.os.SystemClock
 import androidx.test.platform.app.InstrumentationRegistry
 import com.meta.wearable.dat.core.Wearables
 import com.meta.wearable.dat.core.session.DeviceSessionState
@@ -25,6 +26,7 @@ import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
@@ -78,10 +80,15 @@ class ConnectionFeedbackTest {
       }
     }
     delay(200)
+    val start = SystemClock.elapsedRealtime()
     withContext(Dispatchers.Main) { streaming.startBroadcast() }
     val error = withTimeout(120_000) { wearables.uiState.first { it.recentError != null } }.recentError
+    val elapsed = SystemClock.elapsedRealtime() - start
     scope.cancel()
-    assertEquals(listOf(1, 2, 3), attempts.distinct())
+    // El último intento puede fallar al instante y no llegar a verse en el estado, pero antes de
+    // él siempre hay dos esperas de 2 s.
+    assertEquals(listOf(1, 2), attempts.distinct().take(2))
+    assertTrue("Solo pasaron $elapsed ms", elapsed >= 4_000)
     assertEquals(app.getString(R.string.error_no_glasses), error?.message)
     assertEquals(DeviceSessionState.IDLE, streaming.uiState.value.sessionState)
   }

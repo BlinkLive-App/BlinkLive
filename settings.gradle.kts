@@ -20,6 +20,6 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = "RayBanDiscordStream"
+rootProject.name = "BlinkLive"
 
 include(":app")
