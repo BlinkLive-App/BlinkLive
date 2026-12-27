@@ -27,6 +27,8 @@ data class StreamUiState(
     val showCameraPermissionDialog: Boolean = false,
     val isDatAppUpdateRequired: Boolean = false,
     val isStartingStream: Boolean = false,
+    /** Intento de conexión en curso, empezando en 1. */
+    val connectionAttempt: Int = 1,
 ) {
   val hasSession: Boolean
     get() =

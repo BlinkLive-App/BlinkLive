@@ -41,6 +41,7 @@ import com.raybandiscord.stream.stream.StreamViewModel
 import com.raybandiscord.stream.ui.DiscordGuideSheet
 import com.raybandiscord.stream.ui.HomeScreen
 import com.raybandiscord.stream.ui.MockDeviceSheet
+import com.raybandiscord.stream.ui.RegistrationHelpDialog
 import com.raybandiscord.stream.ui.StreamScreen
 import com.raybandiscord.stream.ui.WifiObsSheet
 import com.raybandiscord.stream.ui.theme.RayBanDiscordTheme
@@ -223,6 +224,7 @@ class MainActivity : ComponentActivity() {
                 onConnectClick = { wearablesViewModel.startRegistration(this@MainActivity) },
                 onOpenGuide = { showGuideSheet = true },
                 onOpenSimulator = { showMockSheet = true },
+                onOpenRegistrationHelp = wearablesViewModel::openRegistrationHelp,
             )
           } else {
             StreamScreen(
@@ -258,6 +260,9 @@ class MainActivity : ComponentActivity() {
               modifier = Modifier.align(Alignment.TopCenter).padding(top = 56.dp, start = 16.dp, end = 16.dp),
           )
 
+          if (wearablesState.showRegistrationHelp) {
+            RegistrationHelpDialog(onDismiss = wearablesViewModel::closeRegistrationHelp)
+          }
           if (showGuideSheet) {
             DiscordGuideSheet(onDismiss = { showGuideSheet = false })
           }

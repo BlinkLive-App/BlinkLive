@@ -2,6 +2,7 @@ package com.raybandiscord.stream.wearables
 
 import android.app.Activity
 import android.app.Application
+import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.meta.wearable.dat.core.Wearables
@@ -10,6 +11,8 @@ import com.meta.wearable.dat.core.selectors.DeviceSelector
 import com.meta.wearable.dat.core.types.DeviceCompatibility
 import com.meta.wearable.dat.core.types.DeviceIdentifier
 import com.raybandiscord.stream.R
+import com.raybandiscord.stream.errors.needsSetupHelp
+import com.raybandiscord.stream.errors.userMessage
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,6 +22,10 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class WearablesViewModel(private val application: Application) : AndroidViewModel(application) {
+
+  companion object {
+    private const val TAG = "WearablesVM"
+  }
 
   private val _uiState = MutableStateFlow(WearablesUiState())
   val uiState: StateFlow<WearablesUiState> = _uiState.asStateFlow()
@@ -63,6 +70,17 @@ class WearablesViewModel(private val application: Application) : AndroidViewMode
     viewModelScope.launch {
       Wearables.registrationState.collect { state ->
         _uiState.update { it.copy(registrationState = state) }
+      }
+    }
+
+    viewModelScope.launch {
+      Wearables.registrationErrorStream.collect { error ->
+        Log.e(TAG, "Error de registro: ${error.description}")
+        if (error.needsSetupHelp) {
+          openRegistrationHelp()
+        } else {
+          setError(error.userMessage(application))
+        }
       }
     }
 
@@ -132,6 +150,14 @@ class WearablesViewModel(private val application: Application) : AndroidViewMode
     Wearables.openDATGlassesAppUpdate(activity).onFailure { error, _ ->
       setError(error.getLocalizedDescription(application))
     }
+  }
+
+  fun openRegistrationHelp() {
+    _uiState.update { it.copy(showRegistrationHelp = true) }
+  }
+
+  fun closeRegistrationHelp() {
+    _uiState.update { it.copy(showRegistrationHelp = false) }
   }
 
   fun setError(message: String) {
