@@ -18,6 +18,8 @@ data class WearablesUiState(
     val isFirmwareUpdateRequired: Boolean = false,
     val hasActiveDevice: Boolean = false,
     val canRegister: Boolean = false,
+    /** El SDK de Meta ya está inicializado; antes de eso, usarlo lanza una excepción. */
+    val isSdkReady: Boolean = false,
 ) {
   val isRegistered: Boolean
     get() =

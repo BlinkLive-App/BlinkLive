@@ -31,6 +31,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -103,6 +104,8 @@ class StreamViewModel(
           }
     }
     viewModelScope.launch {
+      // En el primer arranque el SDK no se inicializa hasta que se conceden los permisos.
+      wearablesViewModel.uiState.first { it.isSdkReady }
       wearablesViewModel.deviceSelector.activeDeviceFlow().distinctUntilChanged().collect {
         _uiState.update { it.copy(isDatAppUpdateRequired = false) }
       }

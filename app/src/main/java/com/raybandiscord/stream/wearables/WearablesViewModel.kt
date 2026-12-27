@@ -23,6 +23,7 @@ class WearablesViewModel(private val application: Application) : AndroidViewMode
   private val _uiState = MutableStateFlow(WearablesUiState())
   val uiState: StateFlow<WearablesUiState> = _uiState.asStateFlow()
 
+  /** Usar solo cuando [WearablesUiState.isSdkReady] sea true. */
   val deviceSelector: DeviceSelector by lazy { AutoDeviceSelector() }
 
   private var monitoringStarted = false
@@ -37,6 +38,7 @@ class WearablesViewModel(private val application: Application) : AndroidViewMode
     _uiState.update { it.copy(canRegister = granted) }
     if (granted) {
       onAllGranted()
+      _uiState.update { it.copy(isSdkReady = true) }
       startMonitoring()
     } else {
       setError(application.getString(R.string.error_permissions_required))

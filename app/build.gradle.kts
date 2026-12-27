@@ -28,6 +28,7 @@ android {
     targetSdk = 36
     versionCode = 1
     versionName = "1.0.0"
+    testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
     // Con el Modo Desarrollador activado en la app Meta AI estos valores pueden ser "0".
     // Para distribución fuera del Modo Desarrollador, sustitúyelos en local.properties.
@@ -69,4 +70,6 @@ dependencies {
   implementation(libs.mwdat.camera)
   implementation(libs.mwdat.mockdevice)
   testImplementation(libs.junit)
+  androidTestImplementation(libs.junit)
+  androidTestImplementation(libs.androidx.test.runner)
 }
