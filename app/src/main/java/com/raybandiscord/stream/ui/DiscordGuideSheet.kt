@@ -75,13 +75,13 @@ fun DiscordGuideSheet(onDismiss: () -> Unit) {
           number = "3",
           title = "Comparte solo esta app desde Discord",
           body =
-              "Abre Discord, entra en tu canal de voz o llamada y pulsa 'Compartir pantalla'. En Android 14+ elige 'Una sola app' y selecciona 'RayBan Discord'.",
+              "Abre Discord, entra en tu canal de voz o llamada y pulsa 'Compartir pantalla'. En Android 14+ elige 'Una sola app' y selecciona 'BlinkLive'.",
       )
       GuideStep(
           number = "4",
           title = "Activa el Modo Limpio",
           body =
-              "Vuelve a 'RayBan Discord' y pulsa 'Modo Limpio Discord' para ocultar botones, barra de estado y notificaciones. ¡Tus amigos verán solo la cámara POV!",
+              "Vuelve a 'BlinkLive' y pulsa 'Modo Limpio Discord' para ocultar botones, barra de estado y notificaciones. ¡Tus amigos verán solo la cámara POV!",
       )
 
       Surface(

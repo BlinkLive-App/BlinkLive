@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">RayBan Discord</string>
+    <string name="app_name">BlinkLive</string>
     <string name="notification_channel_name">Transmisión Ray-Ban Meta</string>
     <string name="notification_channel_description">Mantiene activa la señal de tus gafas y el servidor Wi-Fi para OBS y Discord.</string>
     <string name="notification_title">Transmisión activa</string>

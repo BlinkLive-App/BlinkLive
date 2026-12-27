@@ -36,7 +36,7 @@ class MjpegHttpServer {
         <head>
           <meta charset="utf-8">
           <meta name="viewport" content="width=device-width,initial-scale=1">
-          <title>RayBan Discord Stream</title>
+          <title>BlinkLive</title>
           <style>
             html, body {
               margin: 0;

@@ -1,4 +1,8 @@
-# RayBan Discord Stream (Android)
+# BlinkLive (Android)
+
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-Apoyar-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/oscarlosu)
+
+> **Versión de prueba.** Ya se ha visto el vídeo en directo con unas gafas reales. El uso prolongado, Discord y OBS están pendientes de comprobar.
 
 Aplicación Android nativa (Kotlin + Jetpack Compose) construida con el **Meta Wearables Device Access Toolkit (DAT) v1.2.0** para transmitir la cámara POV de tus **Ray-Ban Meta Gen 3** en:
 
@@ -20,30 +24,19 @@ Aplicación Android nativa (Kotlin + Jetpack Compose) construida con el **Meta W
 
 ---
 
-## Instalar el APK en tu móvil Android
+## Instalar la app
 
-El APK compilado se genera en:
-
-```text
-app/build/outputs/apk/debug/app-debug.apk
-```
-
-Puedes instalarlo de dos formas:
-- **Pasándolo al móvil** (por cable USB, Google Drive, Telegram, etc.) y abriéndolo para instalar (permite *"Instalar apps desconocidas"* para tu explorador de archivos).
-- **Por ADB** (si tienes la depuración USB activa):
-  ```powershell
-  adb install -r app\build\outputs\apk\debug\app-debug.apk
-  ```
+1. En el móvil, abre [Releases](https://github.com/AwakeDevil/BlinkLive/releases) y descarga el archivo `.apk` más reciente.
+2. Ábrelo y acepta la instalación. Si Android te lo pide, permite *"Instalar apps desconocidas"*.
 
 ---
-
 ## Cómo transmitir en Discord Android
 
-1. Abre **RayBan Discord**, concede los permisos de Bluetooth y pulsa **Conectar con Meta AI** (la primera vez se abrirá Meta AI para autorizar la app).
+1. Abre **BlinkLive**, concede los permisos de Bluetooth y pulsa **Conectar con Meta AI** (la primera vez se abrirá Meta AI para autorizar la app).
 2. Ponte tus **Ray-Ban Meta Gen 3** y pulsa **Iniciar transmisión**. Si te pide permiso de cámara en Meta AI, acéptalo.
 3. Abre **Discord**, únete a tu llamada o canal de voz y pulsa **Compartir pantalla**.
-   - En **Android 14 o superior**, elige **"Una sola app"** y selecciona **RayBan Discord** (así tus amigos no verán tus notificaciones ni otras apps).
-4. Vuelve a **RayBan Discord** y pulsa **Modo Limpio Discord** para ocultar controles y barras. Toca la pantalla una vez si necesitas volver a mostrar los controles.
+   - En **Android 14 o superior**, elige **"Una sola app"** y selecciona **BlinkLive** (así tus amigos no verán tus notificaciones ni otras apps).
+4. Vuelve a **BlinkLive** y pulsa **Modo Limpio Discord** para ocultar controles y barras. Toca la pantalla una vez si necesitas volver a mostrar los controles.
    - *Consejo de audio:* en Discord móvil elige tus gafas como dispositivo de audio Bluetooth para usar su micrófono y altavoces.
 
 ---
@@ -84,7 +77,17 @@ Si en el futuro registras tu app en el [Meta Wearables Developer Center](https:/
 ## Compilar desde código fuente
 
 ```powershell
-$env:JAVA_HOME = "C:\Program Files\Eclipse Adoptium\jdk-21.0.13.10002-hotspot"
+$env:JAVA_HOME = "C:\ruta\a\tu\jdk-21"
 $env:ANDROID_HOME = "$env:LOCALAPPDATA\Android\Sdk"
 .\gradlew.bat testDebugUnitTest assembleDebug
 ```
+
+El APK queda en `app/build/outputs/apk/debug/app-debug.apk`.
+
+---
+
+## Licencia
+
+Código visible para uso personal y no comercial, con atribución obligatoria. Consulta [LICENSE](LICENSE).
+
+Proyecto independiente, sin relación con Meta, Ray-Ban ni Discord. Sus marcas pertenecen a sus propietarios.
