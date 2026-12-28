@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">BlinkLive</string>
+    <string name="notification_channel_name">Siaran BlinkLive</string>
+    <string name="notification_channel_description">Menjaga siaran langsung Anda tetap berjalan dengan layar mati di saku Anda.</string>
+    <string name="notification_title">BlinkLive berjalan di latar belakang</string>
+    <string name="notification_body">Kacamata terhubung. Anda dapat mengunci layar dan memasukkan ponsel ke saku.</string>
+    <string name="notification_body_twitch_live">Streaming langsung ke Twitch (mode saku layar mati aktif).</string>
+    <string name="notification_body_reconnecting">Menghubungkan ulang siaran secara otomatis…</string>
+    <string name="notification_action_stop">Berhenti</string>
+    <string name="error_permissions_required">Harap berikan izin Bluetooth untuk menyambungkan ke kacamata Anda.</string>
+    <string name="error_camera_permission_denied">Izin kamera ditolak di Meta AI. Harap terima untuk melakukan streaming.</string>
+    <string name="error_device_update_required">Kacamata %1$s Anda memerlukan pembaruan di Meta AI.</string>
+    <string name="error_no_glasses">Kacamata tidak ditemukan. Buka lipatannya, kenakan, dan verifikasi bahwa kacamata terhubung di Meta AI.</string>
+    <string name="error_glasses_not_worn">Kenakan kacamata Anda dan coba lagi.</string>
+    <string name="error_glasses_folded">Kacamata Anda terlipat. Buka lipatan dan kenakan untuk melanjutkan.</string>
+    <string name="error_glasses_lost">Koneksi ke kacamata terputus. Menghubungkan ulang atau coba lagi.</string>
+    <string name="error_glasses_no_response">Kacamata tidak merespons. Kenakan, periksa koneksi Meta AI, dan coba lagi.</string>
+    <string name="error_meta_ai_not_connected">Meta AI tidak terhubung ke kacamata Anda. Buka Meta AI hingga terhubung dan coba lagi.</string>
+    <string name="error_meta_ai_missing">Aplikasi Meta AI tidak ada. Instal dari Google Play dan pasangkan kacamata Anda.</string>
+    <string name="error_glasses_hot">Kacamata Anda terlalu panas. Biarkan dingin dan coba kualitas video yang lebih rendah.</string>
+    <string name="error_glasses_battery">Baterai kacamata lemah. Isi daya di dalam wadahnya dan coba lagi.</string>
+    <string name="error_glasses_app_update_required">Kacamata Anda memerlukan pembaruan perangkat lunak di Meta AI sebelum melakukan streaming.</string>
+    <string name="error_app_outdated">Versi aplikasi ini sudah kedaluwarsa untuk kacamata Anda. Perbarui BlinkLive.</string>
+    <string name="error_not_registered">Belum terhubung ke Meta AI. Ketuk “Hubungkan dengan Meta AI” terlebih dahulu.</string>
+    <string name="error_video_interrupted">Umpan video dari kacamata terganggu. Menghubungkan ulang secara otomatis…</string>
+    <string name="error_permission_in_progress">Permintaan izin sedang menunggu di Meta AI. Jawab dan kembali ke sini.</string>
+    <string name="error_permission_timeout">Meta AI habis waktu. Coba lagi dan terima izin kamera.</string>
+    <string name="error_registration_rejected">Meta AI menolak koneksi ke kacamata Anda.</string>
+    <string name="registration_help_link">Masalah menyambungkan dengan Meta AI?</string>
+    <string name="registration_help_title">Jika Meta AI menolak menyambung</string>
+    <string name="registration_help_body">Periksa langkah-langkah ini secara berurutan:
+
+1. Verifikasi identitas Anda di portal Meta Wearables Developer (Team → Verification).
+
+2. Tautkan akun Meta AI Anda di bawah Team → Members → Connect.
+
+3. Di Meta AI, buka Settings → App Info, ketuk nomor versi 5 kali, dan aktifkan Mode Pengembang.
+
+4. Perbarui Meta AI dan firmware kacamata Anda.
+
+Kemudian tutup kedua aplikasi dan sambungkan kembali.</string>
+    <string name="registration_help_dismiss">Mengerti</string>
+    <string name="session_connecting">Menghubungkan ke kacamata…</string>
+    <string name="session_retrying">Mencoba ulang koneksi (%1$d dari %2$d)…</string>
+    <string name="session_auto_reconnecting">Menghubungkan ulang otomatis (percobaan %1$d)…</string>
+    <string name="status_live_badge">LANGSUNG</string>
+    <string name="status_twitch_badge">TWITCH LIVE</string>
+    <string name="status_paused_badge">DIJEDA</string>
+    <string name="status_glasses_connected">Kacamata terhubung</string>
+    <string name="status_ready">Siap</string>
+    <string name="home_subtitle">Streaming video sudut pandang pertama dari kacamata Anda langsung ke Twitch tanpa PC (dengan audio &amp; obrolan di telinga Anda), Discord seluler, dan OBS melalui Wi-Fi.</string>
+    <string name="home_prep_title">Daftar periksa pertama kali</string>
+    <string name="home_step1_title">1. Kacamata dipasangkan di Meta AI</string>
+    <string name="home_step1_sub">Nyalakan kacamata Ray-Ban Meta Anda dan verifikasi kacamata tampak aktif di Meta AI.</string>
+    <string name="home_step2_title">2. Mode Pengembang diaktifkan</string>
+    <string name="home_step2_sub">Di Meta AI → Settings → App Info → ketuk nomor versi 5 kali.</string>
+    <string name="home_step3_title">3. Mode saku &amp; Twitch langsung</string>
+    <string name="home_step3_sub">Ketuk Go Live, dengarkan obrolan Twitch melalui kacamata Anda, dan matikan layar tanpa gangguan.</string>
+    <string name="home_connect_button">Hubungkan dengan Meta AI</string>
+    <string name="home_connecting_meta">Menunggu Meta AI…</string>
+    <string name="home_bt_hint">Berikan izin Bluetooth saat diminta oleh Android untuk mengaktifkan koneksi.</string>
+    <string name="home_guide_button">Panduan langkah demi langkah</string>
+    <string name="home_simulator_button">Coba dengan simulator (tanpa kacamata)</string>
+    <string name="pocket_battery_banner_title">Aktifkan mode saku tanpa gangguan</string>
+    <string name="pocket_battery_banner_body">Izinkan BlinkLive untuk terus melakukan streaming dengan layar mati agar Android tidak menidurkannya.</string>
+    <string name="pocket_battery_banner_cta">Izinkan</string>
+    <string name="pocket_ready_chip">Saku siap</string>
+    <string name="stream_start_button">Mulai pratinjau kacamata</string>
+    <string name="stream_emit_twitch_button">Siaran Langsung di Twitch</string>
+    <string name="stream_twitch_live_button">Twitch Live aktif</string>
+    <string name="stream_clean_discord_button">Mode Bersih Discord</string>
+    <string name="stream_clean_hint">Ketuk layar untuk menampilkan kontrol</string>
+    <string name="stream_blackout_title">Mode saku / layar hitam aktif</string>
+    <string name="stream_blackout_hint">Kunci ponsel Anda atau ketuk dua kali untuk kembali</string>
+    <string name="stream_paused_glasses">Streaming dijeda dari kacamata.
+Ketuk gagang kacamata untuk melanjutkan.</string>
+    <string name="stream_empty_ready_title">Kacamata Anda siap</string>
+    <string name="stream_empty_waiting_title">Menunggu Ray-Ban Meta Anda</string>
+    <string name="stream_empty_ready_sub">Ketuk “Siaran Langsung di Twitch” untuk menyiarkan langsung dengan suara, atau “Mulai pratinjau kacamata” untuk Discord dan OBS.</string>
+    <string name="stream_empty_waiting_sub">Buka dan kenakan kacamata Anda di dekat ponsel, atau uji sekarang dengan simulator.</string>
+    <string name="dock_stop">Berhenti</string>
+    <string name="dock_mirror">Cermin</string>
+    <string name="dock_fill">Isi</string>
+    <string name="dock_fit">Pas</string>
+    <string name="dock_chat">Obrolan suara</string>
+    <string name="twitch_sheet_title">Twitch Langsung &amp; Obrolan Suara</string>
+    <string name="twitch_sheet_subtitle">Siarkan langsung dari ponsel Anda tanpa PC, audio lengkap, dan obrolan Twitch yang diucapkan ke kacamata Anda.</string>
+    <string name="twitch_channel_label">Saluran Twitch Anda</string>
+    <string name="twitch_channel_placeholder">cth. saluran_anda</string>
+    <string name="twitch_key_label">Kunci Stream Twitch</string>
+    <string name="twitch_key_placeholder">live_123456789_…</string>
+    <string name="twitch_key_saved_hint">Kunci stream disimpan secara terenkripsi di perangkat ini.</string>
+    <string name="twitch_advanced_rtmp">Server RTMP (default Twitch, atau kustom)</string>
+    <string name="twitch_save_button">Simpan pengaturan</string>
+    <string name="twitch_clear_key">Hapus kunci</string>
+    <string name="twitch_go_live_cta">Siaran Langsung di Twitch sekarang</string>
+    <string name="twitch_stop_live_cta">Akhiri siaran Twitch</string>
+    <string name="twitch_mic_active_bt">Audio langsung (mikrofon Bluetooth kacamata)</string>
+    <string name="twitch_mic_active_phone">Audio langsung (mikrofon ponsel)</string>
+    <string name="twitch_mic_muted">Mikrofon disenyapkan</string>
+    <string name="twitch_mute_toggle">Senyapkan</string>
+    <string name="twitch_unmute_toggle">Nyalakan mikrofon</string>
+    <string name="twitch_error_missing_key">Harap simpan Kunci Stream Twitch Anda terlebih dahulu.</string>
+    <string name="chat_tts_section_title">Obrolan Twitch di telinga Anda (TTS)</string>
+    <string name="chat_tts_section_sub">Membaca pesan obrolan masuk dengan lantang melalui speaker kacamata sementara ponsel Anda tetap berada di saku.</string>
+    <string name="chat_connect_button">Hubungkan obrolan</string>
+    <string name="chat_disconnect_button">Putuskan obrolan</string>
+    <string name="chat_test_voice_button">Uji suara</string>
+    <string name="chat_test_voice_phrase">BlinkLive siap. Anda akan mendengar obrolan Twitch melalui kacamata Anda.</string>
+    <string name="chat_status_connected">Obrolan terhubung ke #%1$s</string>
+    <string name="chat_status_reconnecting">Menghubungkan ulang ke obrolan…</string>
+    <string name="chat_empty_messages">Belum ada pesan obrolan baru.</string>
+    <string name="onboarding_title">Selamat datang di BlinkLive</string>
+    <string name="onboarding_subtitle">Bersiaplah dalam 3 langkah mudah untuk melakukan streaming dari kacamata pintar Anda dengan mudah.</string>
+    <string name="onboarding_step1_title">1. Hubungkan dengan Meta AI</string>
+    <string name="onboarding_step1_body">Aktifkan Mode Pengembang di Meta AI (ketuk versi aplikasinya 5 kali) dan ketuk “Hubungkan dengan Meta AI”.</string>
+    <string name="onboarding_step2_title">2. Layar mati di saku Anda</string>
+    <string name="onboarding_step2_body">Nonaktifkan batasan baterai dalam satu ketukan sehingga Anda dapat mengunci ponsel di saku dengan penyambungan ulang otomatis.</string>
+    <string name="onboarding_step2_done">Optimasi baterai sudah dinonaktifkan</string>
+    <string name="onboarding_step3_title">3. Twitch langsung &amp; obrolan di telinga</string>
+    <string name="onboarding_step3_body">Masukkan saluran Twitch dan kunci stream Anda sekali, ketuk “Go Live”, dan dengarkan penonton langsung melalui kacamata Anda.</string>
+    <string name="onboarding_finish_cta">Mulai menggunakan BlinkLive</string>
+    <string name="update_button_short">Perbarui</string>
+    <string name="update_dialog_title">Pembaruan BlinkLive</string>
+    <string name="update_checking">Memeriksa pembaruan…</string>
+    <string name="update_up_to_date">Anda sudah memiliki versi terbaru (%1$s).</string>
+    <string name="update_available_body">Versi %1$s tersedia. Unduh dan instal sekarang dengan satu ketukan?</string>
+    <string name="update_downloading">Mengunduh pembaruan (%1$d%%)…</string>
+    <string name="update_install_cta">Perbarui sekarang</string>
+    <string name="update_later_cta">Nanti</string>
+    <string name="lang_toggle_en_sys">ID ↔ Sistem</string>
+    <string name="lang_sheet_title">Bahasa Aplikasi</string>
+    <string name="lang_system_default">Otomatis (bahasa sistem)</string>
+    <string name="common_cancel">Batal</string>
+    <string name="common_close">Tutup</string>
+</resources>

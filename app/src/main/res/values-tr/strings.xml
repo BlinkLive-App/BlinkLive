@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">BlinkLive</string>
+    <string name="notification_channel_name">BlinkLive Yayını</string>
+    <string name="notification_channel_description">Cebinizde ekran kapalıyken canlı yayınınızın çalışmaya devam etmesini sağlar.</string>
+    <string name="notification_title">BlinkLive arka planda çalışıyor</string>
+    <string name="notification_body">Gözlük bağlandı. Ekranı kilitleyebilir ve telefonunuzu cebinize koyabilirsiniz.</string>
+    <string name="notification_body_twitch_live">Twitch’e canlı yayın yapılıyor (cep modu aktif).</string>
+    <string name="notification_body_reconnecting">Yayın otomatik olarak yeniden bağlanıyor…</string>
+    <string name="notification_action_stop">Durdur</string>
+    <string name="error_permissions_required">Gözlüğünüze bağlanmak için lütfen Bluetooth izinlerini verin.</string>
+    <string name="error_camera_permission_denied">Meta AI içinde kamera izni reddedildi. Yayın yapmak için lütfen kabul edin.</string>
+    <string name="error_device_update_required">%1$s gözlüğünüz Meta AI içinde bir güncelleme gerektiriyor.</string>
+    <string name="error_no_glasses">Gözlük bulunamadı. Açın, takın ve Meta AI içinde bağlı göründüğünü doğrulayın.</string>
+    <string name="error_glasses_not_worn">Gözlüğünüzü takın ve tekrar deneyin.</string>
+    <string name="error_glasses_folded">Gözlüğünüz katlı durumda. Devam etmek için açın ve takın.</string>
+    <string name="error_glasses_lost">Gözlük bağlantısı kesildi. Yeniden bağlanılıyor veya tekrar deneyin.</string>
+    <string name="error_glasses_no_response">Gözlük yanıt vermiyor. Takın, Meta AI bağlantısını kontrol edin ve tekrar deneyin.</string>
+    <string name="error_meta_ai_not_connected">Meta AI gözlüğünüze bağlı değil. Bağlanana kadar Meta AI’ı açın ve tekrar deneyin.</string>
+    <string name="error_meta_ai_missing">Meta AI uygulaması eksik. Google Play’den yükleyin ve gözlüğünüzü eşleştirin.</string>
+    <string name="error_glasses_hot">Gözlüğünüz çok sıcak. Soğumasını bekleyin ve daha düşük bir video kalitesi deneyin.</string>
+    <string name="error_glasses_battery">Gözlük pil seviyesi düşük. Kutuda şarj edin ve tekrar deneyin.</string>
+    <string name="error_glasses_app_update_required">Yayın yapmadan önce gözlüğünüzün Meta AI içinde yazılım güncellemesine ihtiyacı var.</string>
+    <string name="error_app_outdated">Bu uygulama sürümü gözlüğünüz için eski. Lütfen BlinkLive’ı güncelleyin.</string>
+    <string name="error_not_registered">Henüz Meta AI’a bağlanmadı. Önce “Meta AI ile Bağlan” öğesine dokunun.</string>
+    <string name="error_video_interrupted">Gözlükten gelen video akışı kesildi. Otomatik olarak yeniden bağlanıyor…</string>
+    <string name="error_permission_in_progress">Meta AI’da bekleyen bir izin istemi var. Yanıtlayın ve buraya dönün.</string>
+    <string name="error_permission_timeout">Meta AI zaman aşımına uğradı. Tekrar deneyin ve kamera iznini kabul edin.</string>
+    <string name="error_registration_rejected">Meta AI gözlüğünüze bağlantıyı reddetti.</string>
+    <string name="registration_help_link">Meta AI ile bağlanırken sorun mu yaşıyorsunuz?</string>
+    <string name="registration_help_title">Meta AI bağlanmayı reddederse</string>
+    <string name="registration_help_body">Bu adımları sırasıyla kontrol edin:
+
+1. Meta Wearables Developer portalında kimliğinizi doğrulayın (Team → Verification).
+
+2. Meta AI hesabınızı Team → Members → Connect altında bağlayın.
+
+3. Meta AI içinde Settings → App Info açın, sürüm numarasına 5 kez dokunun ve Geliştirici Modunu etkinleştirin.
+
+4. Hem Meta AI’ı hem de gözlük yazılımınızı güncelleyin.
+
+Ardından her iki uygulamayı kapatıp tekrar bağlanın.</string>
+    <string name="registration_help_dismiss">Anladım</string>
+    <string name="session_connecting">Gözlüğe bağlanılıyor…</string>
+    <string name="session_retrying">Bağlantı tekrar deneniyor (%1$d de %2$d)…</string>
+    <string name="session_auto_reconnecting">Otomatik yeniden bağlanılıyor (deneme %1$d)…</string>
+    <string name="status_live_badge">CANLI</string>
+    <string name="status_twitch_badge">TWITCH CANLI</string>
+    <string name="status_paused_badge">DURAKLATILDI</string>
+    <string name="status_glasses_connected">Gözlük bağlı</string>
+    <string name="status_ready">Hazır</string>
+    <string name="home_subtitle">Bilgisayara gerek kalmadan (kulaklıkta ses ve sohbet ile), mobil Discord ve Wi-Fi üzerinden OBS ile gözlüğünüzden doğrudan Twitch’e birinci şahıs video akışı yapın.</string>
+    <string name="home_prep_title">Hızlı ilk kurulum kontrol listesi</string>
+    <string name="home_step1_title">1. Meta AI içinde gözlük eşleştirildi</string>
+    <string name="home_step1_sub">Ray-Ban Meta gözlüğünüzü açın ve Meta AI içinde aktif göründüğünü doğrulayın.</string>
+    <string name="home_step2_title">2. Geliştirici Modu etkinleştirildi</string>
+    <string name="home_step2_sub">Meta AI → Settings → App Info → sürüm numarasına 5 kez dokunun.</string>
+    <string name="home_step3_title">3. Cep modu ve doğrudan Twitch</string>
+    <string name="home_step3_sub">Go Live’a dokunun, Twitch sohbetini gözlüğünüzden dinleyin ve kesintisiz şekilde ekranınızı kapatın.</string>
+    <string name="home_connect_button">Meta AI ile Bağlan</string>
+    <string name="home_connecting_meta">Meta AI bekleniyor…</string>
+    <string name="home_bt_hint">Bağlantıyı etkinleştirmek için Android tarafından istendiğinde Bluetooth izinlerini verin.</string>
+    <string name="home_guide_button">Adım adım kılavuz</string>
+    <string name="home_simulator_button">Simülatör ile dene (gözlüksiz)</string>
+    <string name="pocket_battery_banner_title">Kesintisiz cep modunu etkinleştir</string>
+    <string name="pocket_battery_banner_body">Android’in uyku moduna almasını önlemek için BlinkLive’ın ekran kapalıyken yayın yapmaya devam etmesine izin verin.</string>
+    <string name="pocket_battery_banner_cta">İzin Ver</string>
+    <string name="pocket_ready_chip">Cep hazır</string>
+    <string name="stream_start_button">Gözlük önizlemesini başlat</string>
+    <string name="stream_emit_twitch_button">Twitch’te Canlı Yayın Aç</string>
+    <string name="stream_twitch_live_button">Twitch Canlı Aktif</string>
+    <string name="stream_clean_discord_button">Discord Temiz Mod</string>
+    <string name="stream_clean_hint">Kontrolleri görmek için ekrana dokunun</string>
+    <string name="stream_blackout_title">Cep / Karartma modu aktif</string>
+    <string name="stream_blackout_hint">Telefonunuzu kilitleyin veya dönmek için çift dokunun</string>
+    <string name="stream_paused_glasses">Yayın gözlükten duraklatıldı.
+Devam etmek için sapa dokunun.</string>
+    <string name="stream_empty_ready_title">Gözlüğünüz hazır</string>
+    <string name="stream_empty_waiting_title">Ray-Ban Meta gözlüğünüz bekleniyor</string>
+    <string name="stream_empty_ready_sub">Doğrudan sesli yayın yapmak için “Twitch’te Canlı Yayın Aç” öğesine veya Discord dan OBS için “Gözlük önizlemesini başlat” öğesine dokunun.</string>
+    <string name="stream_empty_waiting_sub">Telefonunuzun yakınında gözlüğünüzü açın ve takın veya simülatör ile hemen test edin.</string>
+    <string name="dock_stop">Durdur</string>
+    <string name="dock_mirror">Aynala</string>
+    <string name="dock_fill">Doldur</string>
+    <string name="dock_fit">Sığdır</string>
+    <string name="dock_chat">Sesli sohbet</string>
+    <string name="twitch_sheet_title">Doğrudan Twitch ve Sesli Sohbet</string>
+    <string name="twitch_sheet_subtitle">Bilgisayar olmadan, tam ses ve gözlüğünüze aktarılan Twitch sohbeti ile telefonunuzdan canlı yayın yapın.</string>
+    <string name="twitch_channel_label">Twitch kanalınız</string>
+    <string name="twitch_channel_placeholder">örn. kanaliniz</string>
+    <string name="twitch_key_label">Twitch Yayın Anahtarı</string>
+    <string name="twitch_key_placeholder">live_123456789_…</string>
+    <string name="twitch_key_saved_hint">Yayın anahtarı bu cihazda şifrelenmiş olarak saklanır.</string>
+    <string name="twitch_advanced_rtmp">RTMP Sunucusu (Twitch varsayılanı veya özel)</string>
+    <string name="twitch_save_button">Ayarları kaydet</string>
+    <string name="twitch_clear_key">Anahtarı temizle</string>
+    <string name="twitch_go_live_cta">Şimdi Twitch’te Canlı Yayın Aç</string>
+    <string name="twitch_stop_live_cta">Twitch yayınını bitir</string>
+    <string name="twitch_mic_active_bt">Ses canlı (Bluetooth gözlük mikrofonu)</string>
+    <string name="twitch_mic_active_phone">Ses canlı (telefon mikrofonu)</string>
+    <string name="twitch_mic_muted">Mikrofon sessize alındı</string>
+    <string name="twitch_mute_toggle">Sessiz</string>
+    <string name="twitch_unmute_toggle">Sesi aç</string>
+    <string name="twitch_error_missing_key">Lütfen önce Twitch Yayın Anahtarınızı kaydedin.</string>
+    <string name="chat_tts_section_title">Kulağınızda Twitch Sohbeti (TTS)</string>
+    <string name="chat_tts_section_sub">Telefonunuz cebinizdeyken gelen sohbet mesajlarını gözlük hoparlörlerinden sesli olarak okur.</string>
+    <string name="chat_connect_button">Sohbeti bağla</string>
+    <string name="chat_disconnect_button">Sohbet bağlantısını kes</string>
+    <string name="chat_test_voice_button">Sesi test et</string>
+    <string name="chat_test_voice_phrase">BlinkLive hazır. Twitch sohbetinizi gözlüğünüzden duyacaksınız.</string>
+    <string name="chat_status_connected">Sohbet bağlandı: #%1$s</string>
+    <string name="chat_status_reconnecting">Sohbete yeniden bağlanılıyor…</string>
+    <string name="chat_empty_messages">Henüz yeni sohbet mesajı yok.</string>
+    <string name="onboarding_title">BlinkLive’a Hoş Geldiniz</string>
+    <string name="onboarding_subtitle">Akıllı gözlüğünüzden zahmetsizce yayın yapmak için 3 kolay adımda hazırlanın.</string>
+    <string name="onboarding_step1_title">1. Meta AI ile Bağlan</string>
+    <string name="onboarding_step1_body">Meta AI içinde Geliştirici Modunu etkinleştirin (uygulama sürümüne 5 kez dokunun) ve “Meta AI ile Bağlan” öğesine dokunun.</string>
+    <string name="onboarding_step2_title">2. Cebinizde ekran kapalı</string>
+    <string name="onboarding_step2_body">Otomatik yeniden bağlanma ile telefonunuzu cebinizde kilitleyebilmeniz için pil kısıtlamalarını tek dokunuşla devre dışı bırakın.</string>
+    <string name="onboarding_step2_done">Pil optimizasyonu zaten devre dışı</string>
+    <string name="onboarding_step3_title">3. Doğrudan Twitch ve kulakta sohbet</string>
+    <string name="onboarding_step3_body">Twitch kanalınızı ve yayın anahtarınızı bir kez girin, “Go Live” öğesine dokunun ve izleyicileri doğrudan gözlüğünüzden duyun.</string>
+    <string name="onboarding_finish_cta">BlinkLive’ı kullanmaya başla</string>
+    <string name="update_button_short">Güncelle</string>
+    <string name="update_dialog_title">BlinkLive Güncellemesi</string>
+    <string name="update_checking">Güncellemeler kontrol ediliyor…</string>
+    <string name="update_up_to_date">Zaten en son sürümü kullanıyorsunuz (%1$s).</string>
+    <string name="update_available_body">%1$s sürümü mevcut. Tek dokunuşla şimdi indirip yüklemek ister misiniz?</string>
+    <string name="update_downloading">Güncelleme indiriliyor (%1$d%%)…</string>
+    <string name="update_install_cta">Şimdi güncelle</string>
+    <string name="update_later_cta">Daha sonra</string>
+    <string name="lang_toggle_en_sys">TR ↔ Sistem</string>
+    <string name="lang_sheet_title">Uygulama Dili</string>
+    <string name="lang_system_default">Otomatik (sistem dili)</string>
+    <string name="common_cancel">İptal</string>
+    <string name="common_close">Kapat</string>
+</resources>

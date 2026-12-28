@@ -26,8 +26,8 @@ android {
     applicationId = "com.raybandiscord.stream"
     minSdk = 31
     targetSdk = 36
-    versionCode = 2
-    versionName = "1.0.0-beta.2"
+    versionCode = 3
+    versionName = "1.0.0-beta.3"
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
     // Con el Modo Desarrollador activado en la app Meta AI estos valores pueden ser "0".

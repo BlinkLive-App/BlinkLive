@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">BlinkLive</string>
+    <string name="notification_channel_name">Trasmissione BlinkLive</string>
+    <string name="notification_channel_description">Mantiene la trasmissione in diretta attiva con lo schermo spento in tasca.</string>
+    <string name="notification_title">BlinkLive in esecuzione in background</string>
+    <string name="notification_body">Occhiali connessi. Puoi bloccare lo schermo e mettere il telefono in tasca.</string>
+    <string name="notification_body_twitch_live">Streaming live su Twitch (modalità tasca con schermo spento attiva).</string>
+    <string name="notification_body_reconnecting">Riconnessione automatica della trasmissione…</string>
+    <string name="notification_action_stop">Ferma</string>
+    <string name="error_permissions_required">Consenti i permessi Bluetooth per connetterti agli occhiali.</string>
+    <string name="error_camera_permission_denied">Permesso fotocamera negato in Meta AI. Accettalo per trasmettere.</string>
+    <string name="error_device_update_required">I tuoi occhiali %1$s richiedono un aggiornamento in Meta AI.</string>
+    <string name="error_no_glasses">Occhiali non trovati. Aprili, indossali e verifica che risultino connessi in Meta AI.</string>
+    <string name="error_glasses_not_worn">Indossa gli occhiali e riprova.</string>
+    <string name="error_glasses_folded">Gli occhiali sono chiusi. Aprili e indossali per continuare.</string>
+    <string name="error_glasses_lost">Connessione agli occhiali persa. Riconnessione in corso o riprova.</string>
+    <string name="error_glasses_no_response">Gli occhiali non rispondono. Indossali, controlla la connessione Meta AI e riprova.</string>
+    <string name="error_meta_ai_not_connected">Meta AI non è connesso agli occhiali. Apri Meta AI finché non si connette e riprova.</string>
+    <string name="error_meta_ai_missing">L’applicazione Meta AI è mancante. Installala da Google Play e associa gli occhiali.</string>
+    <string name="error_glasses_hot">Gli occhiali sono troppo caldi. Lasciali raffreddare e prova una qualità video inferiore.</string>
+    <string name="error_glasses_battery">Batteria degli occhiali scarica. Caricali nella custodia e riprova.</string>
+    <string name="error_glasses_app_update_required">Gli occhiali richiedono un aggiornamento software in Meta AI prima di trasmettere.</string>
+    <string name="error_app_outdated">Questa versione dell’app è obsoleta per i tuoi occhiali. Aggiorna BlinkLive.</string>
+    <string name="error_not_registered">Non ancora connesso a Meta AI. Tocca prima “Connetti con Meta AI”.</string>
+    <string name="error_video_interrupted">Il flusso video dagli occhiali è stato interrotto. Riconnessione automatica…</string>
+    <string name="error_permission_in_progress">Una richiesta di permesso è in attesa in Meta AI. Rispondi e torna qui.</string>
+    <string name="error_permission_timeout">Timeout di Meta AI scaduto. Riprova e accetta il permesso della fotocamera.</string>
+    <string name="error_registration_rejected">Meta AI ha rifiutato la connessione agli occhiali.</string>
+    <string name="registration_help_link">Problemi di connessione con Meta AI?</string>
+    <string name="registration_help_title">Se Meta AI rifiuta la connessione</string>
+    <string name="registration_help_body">Verifica questi passaggi in ordine:
+
+1. Verifica la tua identità sul portale Meta Wearables Developer (Team → Verification).
+
+2. Collega il tuo account Meta AI sotto Team → Members → Connect.
+
+3. In Meta AI, apri Settings → App Info, tocca 5 volte il numero di versione e abilita la Modalità Sviluppatore.
+
+4. Aggiorna sia Meta AI che il firmware degli occhiali.
+
+Quindi chiudi entrambe le app e riconnettiti.</string>
+    <string name="registration_help_dismiss">Capito</string>
+    <string name="session_connecting">Connessione agli occhiali…</string>
+    <string name="session_retrying">Tentativo di connessione (%1$d di %2$d)…</string>
+    <string name="session_auto_reconnecting">Riconnessione automatica (tentativo %1$d)…</string>
+    <string name="status_live_badge">DAL VIVO</string>
+    <string name="status_twitch_badge">TWITCH LIVE</string>
+    <string name="status_paused_badge">IN PAUSA</string>
+    <string name="status_glasses_connected">Occhiali connessi</string>
+    <string name="status_ready">Pronto</string>
+    <string name="home_subtitle">Trasmetti video in prima persona dai tuoi occhiali direttamente su Twitch senza PC (con audio e chat nell’orecchio), Discord mobile e OBS via Wi-Fi.</string>
+    <string name="home_prep_title">Controllo rapido iniziale</string>
+    <string name="home_step1_title">1. Occhiali associati in Meta AI</string>
+    <string name="home_step1_sub">Accendi i tuoi occhiali Ray-Ban Meta e verifica che compaiano come attivi in Meta AI.</string>
+    <string name="home_step2_title">2. Modalità Sviluppatore abilitata</string>
+    <string name="home_step2_sub">In Meta AI → Settings → App Info → tocca 5 volte il numero di versione.</string>
+    <string name="home_step3_title">3. Modalità tasca &amp; Twitch diretto</string>
+    <string name="home_step3_sub">Tocca Go Live, ascolta la chat di Twitch tramite gli occhiali e spegni lo schermo senza interruzioni.</string>
+    <string name="home_connect_button">Connetti con Meta AI</string>
+    <string name="home_connecting_meta">In attesa di Meta AI…</string>
+    <string name="home_bt_hint">Concedi i permessi Bluetooth quando richiesto da Android per abilitare la connessione.</string>
+    <string name="home_guide_button">Guida passo passo</string>
+    <string name="home_simulator_button">Prova con il simulatore (senza occhiali)</string>
+    <string name="pocket_battery_banner_title">Abilita la modalità tasca ininterrotta</string>
+    <string name="pocket_battery_banner_body">Consenti a BlinkLive di continuare lo streaming con lo schermo spento per evitare che Android lo metta in pausa.</string>
+    <string name="pocket_battery_banner_cta">Consenti</string>
+    <string name="pocket_ready_chip">Tasca pronta</string>
+    <string name="stream_start_button">Avvia anteprima occhiali</string>
+    <string name="stream_emit_twitch_button">Vai in onda su Twitch</string>
+    <string name="stream_twitch_live_button">Twitch Live attivo</string>
+    <string name="stream_clean_discord_button">Modalità pulita Discord</string>
+    <string name="stream_clean_hint">Tocca lo schermo per mostrare i controlli</string>
+    <string name="stream_blackout_title">Modalità tasca / Schermo nero attiva</string>
+    <string name="stream_blackout_hint">Blocca il telefono o fai doppio tap per tornare</string>
+    <string name="stream_paused_glasses">Streaming messo in pausa dagli occhiali.
+Tocca la stanghetta per riprendere.</string>
+    <string name="stream_empty_ready_title">I tuoi occhiali sono pronti</string>
+    <string name="stream_empty_waiting_title">In attesa dei tuoi Ray-Ban Meta</string>
+    <string name="stream_empty_ready_sub">Tocca “Vai in onda su Twitch” per trasmettere direttamente con audio, o “Avvia anteprima occhiali” per Discord e OBS.</string>
+    <string name="stream_empty_waiting_sub">Apri e indossa gli occhiali vicino al telefono, o prova subito con il simulatore.</string>
+    <string name="dock_stop">Ferma</string>
+    <string name="dock_mirror">Specchia</string>
+    <string name="dock_fill">Riempi</string>
+    <string name="dock_fit">Adatta</string>
+    <string name="dock_chat">Chat vocale</string>
+    <string name="twitch_sheet_title">Twitch diretto e chat vocale</string>
+    <string name="twitch_sheet_subtitle">Trasmmetti in diretta dal telefono senza PC, con audio completo e chat di Twitch pronunciata negli occhiali.</string>
+    <string name="twitch_channel_label">Il tuo canale Twitch</string>
+    <string name="twitch_channel_placeholder">es. tuo_canale</string>
+    <string name="twitch_key_label">Chiave streaming Twitch</string>
+    <string name="twitch_key_placeholder">live_123456789_…</string>
+    <string name="twitch_key_saved_hint">Chiave di streaming memorizzata in modo crittografato su questo dispositivo.</string>
+    <string name="twitch_advanced_rtmp">Server RTMP (predefinito Twitch o personalizzato)</string>
+    <string name="twitch_save_button">Salva impostazioni</string>
+    <string name="twitch_clear_key">Cancella chiave</string>
+    <string name="twitch_go_live_cta">Vai in onda su Twitch ora</string>
+    <string name="twitch_stop_live_cta">Termina trasmissione Twitch</string>
+    <string name="twitch_mic_active_bt">Audio live (microfono Bluetooth occhiali)</string>
+    <string name="twitch_mic_active_phone">Audio live (microfono telefono)</string>
+    <string name="twitch_mic_muted">Microfono disattivato</string>
+    <string name="twitch_mute_toggle">Disattiva audio</string>
+    <string name="twitch_unmute_toggle">Riattiva microfono</string>
+    <string name="twitch_error_missing_key">Salva prima la tua chiave streaming Twitch.</string>
+    <string name="chat_tts_section_title">Chat Twitch nel tuo orecchio (TTS)</string>
+    <string name="chat_tts_section_sub">Legge ad alta voce i messaggi della chat in arrivo tramite gli altoparlanti degli occhiali mentre il telefono resta in tasca.</string>
+    <string name="chat_connect_button">Connetti chat</string>
+    <string name="chat_disconnect_button">Disconnetti chat</string>
+    <string name="chat_test_voice_button">Test voce</string>
+    <string name="chat_test_voice_phrase">BlinkLive pronto. Sentirai la chat di Twitch attraverso gli occhiali.</string>
+    <string name="chat_status_connected">Chat connessa a #%1$s</string>
+    <string name="chat_status_reconnecting">Riconnessione alla chat in corso…</string>
+    <string name="chat_empty_messages">Nessun nuovo messaggio di chat.</string>
+    <string name="onboarding_title">Benvenuto su BlinkLive</string>
+    <string name="onboarding_subtitle">Preparati in 3 semplici passaggi per trasmettere dai tuoi smart glasses senza sforzo.</string>
+    <string name="onboarding_step1_title">1. Connetti con Meta AI</string>
+    <string name="onboarding_step1_body">Abilita la Modalità Sviluppatore in Meta AI (tocca 5 volte la versione dell’app) e tocca “Connetti con Meta AI”.</string>
+    <string name="onboarding_step2_title">2. Schermo spento in tasca</string>
+    <string name="onboarding_step2_body">Disabilita le restrizioni della batteria con un tocco per bloccare il telefono in tasca con riconnessione automatica.</string>
+    <string name="onboarding_step2_done">Ottimizzazione batteria già disabilitata</string>
+    <string name="onboarding_step3_title">3. Twitch diretto &amp; chat nell’orecchio</string>
+    <string name="onboarding_step3_body">Inserisci il canale Twitch e la chiave streaming una volta, tocca “Go Live” e ascolta gli spettatori direttamente tramite gli occhiali.</string>
+    <string name="onboarding_finish_cta">Inizia ad usare BlinkLive</string>
+    <string name="update_button_short">Aggiorna</string>
+    <string name="update_dialog_title">Aggiornamento BlinkLive</string>
+    <string name="update_checking">Controllo aggiornamenti in corso…</string>
+    <string name="update_up_to_date">Hai già l’ultima versione (%1$s).</string>
+    <string name="update_available_body">La versione %1$s è disponibile. Vuoi scaricarla e installarla ora con un tocco?</string>
+    <string name="update_downloading">Download aggiornamento (%1$d%%)…</string>
+    <string name="update_install_cta">Aggiorna ora</string>
+    <string name="update_later_cta">Più tardi</string>
+    <string name="lang_toggle_en_sys">IT ↔ Sistema</string>
+    <string name="lang_sheet_title">Lingua dell’app</string>
+    <string name="lang_system_default">Automatica (lingua di sistema)</string>
+    <string name="common_cancel">Annulla</string>
+    <string name="common_close">Chiudi</string>
+</resources>

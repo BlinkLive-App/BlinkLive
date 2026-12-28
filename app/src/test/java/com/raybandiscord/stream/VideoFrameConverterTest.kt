@@ -97,4 +97,44 @@ class VideoFrameConverterTest {
     val b = argb[0] and 0xFF
     assertTrue("Expected red ($r) > green ($g) and blue ($b)", r > g && r > b)
   }
+
+  @Test
+  fun i420ToNv12_copiesYPlaneAndInterleavesUV() {
+    val width = 4
+    val height = 2
+    val i420 =
+        byteArrayOf(
+            10, 20, 30, 40,
+            50, 60, 70, 80,
+            100.toByte(), 110.toByte(),
+            200.toByte(), 210.toByte(),
+        )
+    val nv12 = ByteArray(i420.size)
+    VideoFrameConverter.i420ToNv12(i420, width, height, nv12)
+
+    val expected =
+        byteArrayOf(
+            10, 20, 30, 40,
+            50, 60, 70, 80,
+            100.toByte(), 200.toByte(),
+            110.toByte(), 210.toByte(),
+        )
+    assertArrayEquals(expected, nv12)
+  }
+
+  @Test
+  fun transformI420ForEncoder_rotates90AndEnforcesEvenDimensions() {
+    // Frame 4x2 rotado 90° debe pasar a ser 2x4 con dimensiones pares
+    val i420 =
+        byteArrayOf(
+            1, 2, 3, 4,
+            5, 6, 7, 8,
+            100.toByte(), 110.toByte(),
+            200.toByte(), 210.toByte(),
+        )
+    val rotated = VideoFrameConverter.transformI420ForEncoder(i420, 4, 2, rotationDegrees = 90)
+    assertEquals(2, rotated.width)
+    assertEquals(4, rotated.height)
+    assertEquals(2 * 4 + 1 * 2 * 2, rotated.data.size)
+  }
 }

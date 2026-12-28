@@ -36,15 +36,22 @@ import com.meta.wearable.dat.core.Wearables
 import com.meta.wearable.dat.core.types.Permission
 import com.meta.wearable.dat.core.types.PermissionStatus
 import com.meta.wearable.dat.mockdevice.api.camera.CameraFacing
+import com.raybandiscord.stream.i18n.AppLanguageManager
+import com.raybandiscord.stream.i18n.LocalizedAppContainer
 import com.raybandiscord.stream.mock.MockDeviceViewModel
 import com.raybandiscord.stream.stream.StreamViewModel
+import com.raybandiscord.stream.ui.AppUpdateDialog
 import com.raybandiscord.stream.ui.DiscordGuideSheet
 import com.raybandiscord.stream.ui.HomeScreen
+import com.raybandiscord.stream.ui.LanguageSelectorSheet
 import com.raybandiscord.stream.ui.MockDeviceSheet
+import com.raybandiscord.stream.ui.OnboardingSheet
 import com.raybandiscord.stream.ui.RegistrationHelpDialog
 import com.raybandiscord.stream.ui.StreamScreen
+import com.raybandiscord.stream.ui.TwitchLiveSheet
 import com.raybandiscord.stream.ui.WifiObsSheet
 import com.raybandiscord.stream.ui.theme.RayBanDiscordTheme
+import com.raybandiscord.stream.update.AppUpdateManager
 import com.raybandiscord.stream.wearables.WearablesViewModel
 import kotlin.coroutines.resume
 import kotlinx.coroutines.CancellableContinuation
@@ -66,28 +73,31 @@ class MainActivity : ComponentActivity() {
 
   private val wearablesViewModel: WearablesViewModel by viewModels()
   private val streamViewModel: StreamViewModel by viewModels {
-    StreamViewModel.Factory(application, wearablesViewModel)
+    StreamViewModel.Factory(application, wearablesViewModel.repository)
   }
   private val mockViewModel: MockDeviceViewModel by viewModels()
+  private val updateManager by lazy {
+    AppUpdateManager(applicationContext, BuildConfig.VERSION_NAME)
+  }
 
-  private var datInitialized = false
   private var notificationRequested = false
+  private var startupUpdateChecked = false
   private val permissionMutex = Mutex()
   private var wearablePermissionContinuation: CancellableContinuation<PermissionStatus>? = null
   private var pendingMockCameraFacing: CameraFacing? = null
 
   private val bluetoothPermissionLauncher =
       registerForActivityResult(RequestMultiplePermissions()) { results ->
-        wearablesViewModel.onPermissionsResult(results) {
-          if (!datInitialized) {
-            Wearables.initialize(this)
-            datInitialized = true
-          }
-        }
+        wearablesViewModel.onPermissionsResult(results)
         requestNotificationPermissionOnce()
       }
 
   private val notificationPermissionLauncher = registerForActivityResult(RequestPermission()) {}
+
+  private val recordAudioPermissionLauncher =
+      registerForActivityResult(RequestPermission()) { granted ->
+        streamViewModel.startTwitchLive(hasAudioPermission = granted)
+      }
 
   private val phoneCameraPermissionLauncher =
       registerForActivityResult(RequestPermission()) { granted ->
@@ -95,13 +105,6 @@ class MainActivity : ComponentActivity() {
         pendingMockCameraFacing = null
         if (granted && facing != null) {
           mockViewModel.usePhoneCamera(facing)
-        } else if (!granted) {
-          Toast.makeText(
-                  this,
-                  "Necesitas permiso de cámara para simular con la cámara del móvil.",
-                  Toast.LENGTH_SHORT,
-              )
-              .show()
         }
       }
 
@@ -119,6 +122,17 @@ class MainActivity : ComponentActivity() {
         continuation.invokeOnCancellation { wearablePermissionContinuation = null }
         wearablesPermissionLauncher.launch(permission)
       }
+    }
+  }
+
+  private fun requestTwitchLiveWithAudio() {
+    val granted =
+        ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) ==
+            PackageManager.PERMISSION_GRANTED
+    if (granted) {
+      streamViewModel.startTwitchLive(hasAudioPermission = true)
+    } else {
+      recordAudioPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
     }
   }
 
@@ -152,7 +166,7 @@ class MainActivity : ComponentActivity() {
       intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
       startActivity(intent)
     } else {
-      Toast.makeText(this, "No se encontró la app de Discord instalada.", Toast.LENGTH_SHORT).show()
+      Toast.makeText(this, "Discord", Toast.LENGTH_SHORT).show()
     }
   }
 
@@ -177,7 +191,8 @@ class MainActivity : ComponentActivity() {
     }
 
     val params = window.attributes
-    val desiredBrightness = if (blackoutMode) 0.01f else WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
+    val desiredBrightness =
+        if (blackoutMode) 0.01f else WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
     if (params.screenBrightness != desiredBrightness) {
       params.screenBrightness = desiredBrightness
       window.attributes = params
@@ -188,104 +203,185 @@ class MainActivity : ComponentActivity() {
     super.onCreate(savedInstanceState)
     enableEdgeToEdge()
 
+    if (!startupUpdateChecked) {
+      startupUpdateChecked = true
+      updateManager.checkForUpdates(manualTrigger = false)
+    }
+
     setContent {
-      RayBanDiscordTheme {
-        val wearablesState by wearablesViewModel.uiState.collectAsStateWithLifecycle()
-        val streamState by streamViewModel.uiState.collectAsStateWithLifecycle()
-        val mockState by mockViewModel.uiState.collectAsStateWithLifecycle()
+      var languageOverride by remember { mutableStateOf(streamViewModel.prefs.languageTag) }
 
-        var showGuideSheet by remember { mutableStateOf(false) }
-        var showWifiSheet by remember { mutableStateOf(false) }
-        var showMockSheet by remember { mutableStateOf(false) }
-        val snackbarHostState = remember { SnackbarHostState() }
+      fun updateLanguageTag(newTag: String) {
+        streamViewModel.prefs.languageTag = newTag
+        languageOverride = newTag
+        streamViewModel.updateTtsLocale(AppLanguageManager.resolveLocale(newTag))
+      }
 
-        LaunchedEffect(
-            streamState.isCleanDiscordMode,
-            streamState.isPocketBlackoutMode,
-            streamState.keepScreenOn,
-        ) {
-          applyWindowMode(
-              cleanMode = streamState.isCleanDiscordMode,
-              blackoutMode = streamState.isPocketBlackoutMode,
-              keepScreenOn = streamState.keepScreenOn,
-          )
-        }
+      LocalizedAppContainer(languageOverrideTag = languageOverride) {
+        RayBanDiscordTheme {
+          val wearablesState by wearablesViewModel.uiState.collectAsStateWithLifecycle()
+          val streamState by streamViewModel.uiState.collectAsStateWithLifecycle()
+          val mockState by mockViewModel.uiState.collectAsStateWithLifecycle()
+          val updateState by updateManager.state.collectAsStateWithLifecycle()
 
-        LaunchedEffect(wearablesState.recentError?.id) {
-          val error = wearablesState.recentError ?: return@LaunchedEffect
-          snackbarHostState.showSnackbar(error.message)
-          wearablesViewModel.clearError(error.id)
-        }
+          var showOnboardingSheet by remember {
+            mutableStateOf(!streamViewModel.prefs.onboardingCompleted)
+          }
+          var showDiscordGuideSheet by remember { mutableStateOf(false) }
+          var showWifiSheet by remember { mutableStateOf(false) }
+          var showTwitchSheet by remember { mutableStateOf(false) }
+          var showMockSheet by remember { mutableStateOf(false) }
+          var showLanguageSheet by remember { mutableStateOf(false) }
+          val snackbarHostState = remember { SnackbarHostState() }
 
-        Box(modifier = Modifier.fillMaxSize()) {
-          if (!wearablesState.isRegistered) {
-            HomeScreen(
-                wearablesState = wearablesState,
-                onConnectClick = { wearablesViewModel.startRegistration(this@MainActivity) },
-                onOpenGuide = { showGuideSheet = true },
-                onOpenSimulator = { showMockSheet = true },
-                onOpenRegistrationHelp = wearablesViewModel::openRegistrationHelp,
-            )
-          } else {
-            StreamScreen(
-                wearablesState = wearablesState,
-                streamState = streamState,
-                onStartBroadcast = streamViewModel::startBroadcast,
-                onStopStream = streamViewModel::stopStream,
-                onEndSession = streamViewModel::stopSession,
-                onRotate = streamViewModel::rotateVideo,
-                onToggleMirror = streamViewModel::toggleMirror,
-                onToggleFillScreen = streamViewModel::toggleFillScreen,
-                onEnterCleanMode = { streamViewModel.setCleanDiscordMode(true) },
-                onExitCleanMode = { streamViewModel.setCleanDiscordMode(false) },
-                onExitBlackoutMode = { streamViewModel.setPocketBlackoutMode(false) },
-                onSelectQuality = streamViewModel::selectQuality,
-                onSelectFps = streamViewModel::selectFps,
-                onOpenWifiSheet = { showWifiSheet = true },
-                onOpenGuide = { showGuideSheet = true },
-                onOpenSimulator = { showMockSheet = true },
-                onOpenDiscord = ::launchDiscordApp,
-                onDisconnect = { wearablesViewModel.startUnregistration(this@MainActivity) },
-                onOpenFirmwareUpdate = { wearablesViewModel.openFirmwareUpdate(this@MainActivity) },
-                onOpenDatAppUpdate = { wearablesViewModel.openDATGlassesAppUpdate(this@MainActivity) },
-                onConfirmCameraPermission = {
-                  streamViewModel.confirmCameraPermissionRedirect(::requestWearablesPermission)
-                },
-                onCancelCameraPermission = streamViewModel::cancelCameraPermissionRedirect,
+          LaunchedEffect(
+              streamState.isCleanDiscordMode,
+              streamState.isPocketBlackoutMode,
+              streamState.keepScreenOn,
+          ) {
+            applyWindowMode(
+                cleanMode = streamState.isCleanDiscordMode,
+                blackoutMode = streamState.isPocketBlackoutMode,
+                keepScreenOn = streamState.keepScreenOn,
             )
           }
 
-          SnackbarHost(
-              hostState = snackbarHostState,
-              modifier = Modifier.align(Alignment.TopCenter).padding(top = 56.dp, start = 16.dp, end = 16.dp),
-          )
+          LaunchedEffect(wearablesState.recentError?.id) {
+            val error = wearablesState.recentError ?: return@LaunchedEffect
+            snackbarHostState.showSnackbar(error.message)
+            wearablesViewModel.clearError(error.id)
+          }
 
-          if (wearablesState.showRegistrationHelp) {
-            RegistrationHelpDialog(onDismiss = wearablesViewModel::closeRegistrationHelp)
-          }
-          if (showGuideSheet) {
-            DiscordGuideSheet(onDismiss = { showGuideSheet = false })
-          }
-          if (showWifiSheet) {
-            WifiObsSheet(
-                streamState = streamState,
-                onToggleServer = streamViewModel::toggleWifiServer,
-                onRefreshIp = streamViewModel::refreshWifiIp,
-                onJpegQualityChange = streamViewModel::setJpegQuality,
-                onEnterBlackoutMode = { streamViewModel.setPocketBlackoutMode(true) },
-                onDismiss = { showWifiSheet = false },
+          val hasUpdate = updateState.availableUpdate != null
+
+          Box(modifier = Modifier.fillMaxSize()) {
+            if (!wearablesState.isRegistered) {
+              HomeScreen(
+                  wearablesState = wearablesState,
+                  isBatteryOptimizationIgnored = streamState.isBatteryOptimizationIgnored,
+                  hasUpdateAvailable = hasUpdate,
+                  onConnectClick = { wearablesViewModel.startRegistration(this@MainActivity) },
+                  onOpenOnboarding = { showOnboardingSheet = true },
+                  onOpenSimulator = { showMockSheet = true },
+                  onOpenRegistrationHelp = wearablesViewModel::openRegistrationHelp,
+                  onRequestBatteryExemption = streamViewModel::requestBatteryOptimizationExemption,
+                  onToggleEnglishSystem = {
+                    updateLanguageTag(AppLanguageManager.toggleEnglishOrSystem(languageOverride))
+                  },
+                  onOpenLanguageSheet = { showLanguageSheet = true },
+                  onCheckUpdates = { updateManager.checkForUpdates(manualTrigger = true) },
+              )
+            } else {
+              StreamScreen(
+                  wearablesState = wearablesState,
+                  streamState = streamState,
+                  hasUpdateAvailable = hasUpdate,
+                  onStartBroadcast = streamViewModel::startBroadcast,
+                  onStopStream = streamViewModel::stopStream,
+                  onEndSession = streamViewModel::stopSession,
+                  onOpenTwitchSheet = { showTwitchSheet = true },
+                  onRotate = streamViewModel::rotateVideo,
+                  onToggleMirror = streamViewModel::toggleMirror,
+                  onToggleFillScreen = streamViewModel::toggleFillScreen,
+                  onEnterCleanMode = { streamViewModel.setCleanDiscordMode(true) },
+                  onExitCleanMode = { streamViewModel.setCleanDiscordMode(false) },
+                  onExitBlackoutMode = { streamViewModel.setPocketBlackoutMode(false) },
+                  onSelectQuality = streamViewModel::selectQuality,
+                  onSelectFps = streamViewModel::selectFps,
+                  onOpenWifiSheet = { showWifiSheet = true },
+                  onOpenGuide = { showDiscordGuideSheet = true },
+                  onOpenOnboarding = { showOnboardingSheet = true },
+                  onOpenSimulator = { showMockSheet = true },
+                  onOpenDiscord = ::launchDiscordApp,
+                  onDisconnect = { wearablesViewModel.startUnregistration(this@MainActivity) },
+                  onRequestBatteryExemption = streamViewModel::requestBatteryOptimizationExemption,
+                  onToggleEnglishSystem = {
+                    updateLanguageTag(AppLanguageManager.toggleEnglishOrSystem(languageOverride))
+                  },
+                  onOpenLanguageSheet = { showLanguageSheet = true },
+                  onCheckUpdates = { updateManager.checkForUpdates(manualTrigger = true) },
+                  onOpenFirmwareUpdate = {
+                    wearablesViewModel.openFirmwareUpdate(this@MainActivity)
+                  },
+                  onOpenDatAppUpdate = {
+                    wearablesViewModel.openDATGlassesAppUpdate(this@MainActivity)
+                  },
+                  onConfirmCameraPermission = {
+                    streamViewModel.confirmCameraPermissionRedirect(::requestWearablesPermission)
+                  },
+                  onCancelCameraPermission = streamViewModel::cancelCameraPermissionRedirect,
+              )
+            }
+
+            SnackbarHost(
+                hostState = snackbarHostState,
+                modifier =
+                    Modifier.align(Alignment.TopCenter)
+                        .padding(top = 56.dp, start = 16.dp, end = 16.dp),
             )
-          }
-          if (showMockSheet) {
-            MockDeviceSheet(
-                mockState = mockState,
-                onPairAndPrepare = mockViewModel::pairAndPrepareGlasses,
-                onUsePhoneCamera = ::requestMockPhoneCamera,
-                onUseVideoUri = mockViewModel::useVideoUri,
-                onDisable = {
-                  lifecycleScope.launch { mockViewModel.disableSimulator() }
-                },
-                onDismiss = { showMockSheet = false },
+
+            if (wearablesState.showRegistrationHelp) {
+              RegistrationHelpDialog(onDismiss = wearablesViewModel::closeRegistrationHelp)
+            }
+            if (showOnboardingSheet) {
+              OnboardingSheet(
+                  isBatteryOptimizationIgnored = streamState.isBatteryOptimizationIgnored,
+                  onRequestBatteryExemption = streamViewModel::requestBatteryOptimizationExemption,
+                  onFinish = {
+                    streamViewModel.prefs.onboardingCompleted = true
+                    showOnboardingSheet = false
+                  },
+              )
+            }
+            if (showDiscordGuideSheet) {
+              DiscordGuideSheet(onDismiss = { showDiscordGuideSheet = false })
+            }
+            if (showTwitchSheet) {
+              TwitchLiveSheet(
+                  streamState = streamState,
+                  onSaveConfig = streamViewModel::saveTwitchConfig,
+                  onClearKey = streamViewModel::clearSavedStreamKey,
+                  onStartTwitchLive = ::requestTwitchLiveWithAudio,
+                  onStopTwitchLive = streamViewModel::stopTwitchLive,
+                  onToggleMicMute = streamViewModel::toggleMicMuted,
+                  onConnectChat = streamViewModel::connectTwitchChat,
+                  onDisconnectChat = streamViewModel::disconnectTwitchChat,
+                  onToggleChatTts = streamViewModel::setChatTtsEnabled,
+                  onTestChatVoice = streamViewModel::testChatVoice,
+                  onDismiss = { showTwitchSheet = false },
+              )
+            }
+            if (showWifiSheet) {
+              WifiObsSheet(
+                  streamState = streamState,
+                  onToggleServer = streamViewModel::toggleWifiServer,
+                  onRefreshIp = streamViewModel::refreshWifiIp,
+                  onJpegQualityChange = streamViewModel::setJpegQuality,
+                  onEnterBlackoutMode = { streamViewModel.setPocketBlackoutMode(true) },
+                  onDismiss = { showWifiSheet = false },
+              )
+            }
+            if (showMockSheet) {
+              MockDeviceSheet(
+                  mockState = mockState,
+                  onPairAndPrepare = mockViewModel::pairAndPrepareGlasses,
+                  onUsePhoneCamera = ::requestMockPhoneCamera,
+                  onUseVideoUri = mockViewModel::useVideoUri,
+                  onDisable = { lifecycleScope.launch { mockViewModel.disableSimulator() } },
+                  onDismiss = { showMockSheet = false },
+              )
+            }
+            if (showLanguageSheet) {
+              LanguageSelectorSheet(
+                  currentOverrideTag = languageOverride,
+                  onSelectLanguageTag = ::updateLanguageTag,
+                  onDismiss = { showLanguageSheet = false },
+              )
+            }
+            AppUpdateDialog(
+                updateState = updateState,
+                onConfirmInstall = updateManager::confirmDownloadAndInstall,
+                onDismiss = updateManager::dismissDialog,
             )
           }
         }
@@ -295,6 +391,21 @@ class MainActivity : ComponentActivity() {
 
   override fun onStart() {
     super.onStart()
+    streamViewModel.setUiVisible(true)
     bluetoothPermissionLauncher.launch(REQUIRED_PERMISSIONS)
+  }
+
+  override fun onResume() {
+    super.onResume()
+    streamViewModel.refreshBatteryOptimizationStatus()
+  }
+
+  override fun onStop() {
+    // Al apagar la pantalla o guardar el móvil en el bolsillo, desactivamos sólo el renderizado
+    // de vista previa; BroadcastEngine y StreamingService siguen emitiendo en segundo plano.
+    if (!isChangingConfigurations) {
+      streamViewModel.setUiVisible(false)
+    }
+    super.onStop()
   }
 }

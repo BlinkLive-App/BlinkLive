@@ -2,178 +2,38 @@ package com.raybandiscord.stream.wearables
 
 import android.app.Activity
 import android.app.Application
-import android.util.Log
 import androidx.lifecycle.AndroidViewModel
-import androidx.lifecycle.viewModelScope
-import com.meta.wearable.dat.core.Wearables
-import com.meta.wearable.dat.core.selectors.AutoDeviceSelector
-import com.meta.wearable.dat.core.selectors.DeviceSelector
-import com.meta.wearable.dat.core.types.DeviceCompatibility
-import com.meta.wearable.dat.core.types.DeviceIdentifier
-import com.raybandiscord.stream.R
-import com.raybandiscord.stream.errors.needsSetupHelp
-import com.raybandiscord.stream.errors.userMessage
-import kotlinx.collections.immutable.toImmutableList
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
 
-class WearablesViewModel(private val application: Application) : AndroidViewModel(application) {
+/** Adaptador de UI hacia [WearablesRepository] a nivel de proceso. */
+class WearablesViewModel(application: Application) : AndroidViewModel(application) {
 
-  companion object {
-    private const val TAG = "WearablesVM"
-  }
+  val repository: WearablesRepository = WearablesRepository.getInstance(application)
+  val uiState: StateFlow<WearablesUiState> = repository.uiState
 
-  private val _uiState = MutableStateFlow(WearablesUiState())
-  val uiState: StateFlow<WearablesUiState> = _uiState.asStateFlow()
-
-  /** Usar solo cuando [WearablesUiState.isSdkReady] sea true. */
-  val deviceSelector: DeviceSelector by lazy { AutoDeviceSelector() }
-
-  private var monitoringStarted = false
-  private var errorCounter = 0L
-  private var deviceSelectorJob: Job? = null
-  private val deviceMonitoringJobs = mutableMapOf<DeviceIdentifier, Job>()
-  private val deviceCompatibility = mutableMapOf<DeviceIdentifier, DeviceCompatibility>()
-  private val deviceNames = mutableMapOf<DeviceIdentifier, String>()
-
-  fun onPermissionsResult(permissionsResult: Map<String, Boolean>, onAllGranted: () -> Unit) {
-    val granted = permissionsResult.values.all { it }
-    _uiState.update { it.copy(canRegister = granted) }
-    if (granted) {
+  fun onPermissionsResult(
+      permissionsResult: Map<String, Boolean>,
+      onAllGranted: () -> Unit = {},
+  ) {
+    repository.onPermissionsResult(permissionsResult)
+    if (permissionsResult.values.all { it }) {
       onAllGranted()
-      _uiState.update { it.copy(isSdkReady = true) }
-      startMonitoring()
-    } else {
-      setError(application.getString(R.string.error_permissions_required))
     }
   }
 
-  private fun startMonitoring() {
-    if (monitoringStarted) return
-    monitoringStarted = true
+  fun startRegistration(activity: Activity) = repository.startRegistration(activity)
 
-    deviceSelectorJob = viewModelScope.launch {
-      deviceSelector.activeDeviceFlow().collect { deviceId ->
-        _uiState.update {
-          it.copy(
-              hasActiveDevice = deviceId != null,
-              activeDeviceName = deviceId?.let { id -> deviceNames[id] },
-          )
-        }
-      }
-    }
+  fun startUnregistration(activity: Activity) = repository.startUnregistration(activity)
 
-    viewModelScope.launch {
-      Wearables.registrationState.collect { state ->
-        _uiState.update { it.copy(registrationState = state) }
-      }
-    }
+  fun openFirmwareUpdate(activity: Activity) = repository.openFirmwareUpdate(activity)
 
-    viewModelScope.launch {
-      Wearables.registrationErrorStream.collect { error ->
-        Log.e(TAG, "Error de registro: ${error.description}")
-        if (error.needsSetupHelp) {
-          openRegistrationHelp()
-        } else {
-          setError(error.userMessage(application))
-        }
-      }
-    }
+  fun openDATGlassesAppUpdate(activity: Activity) = repository.openDATGlassesAppUpdate(activity)
 
-    viewModelScope.launch {
-      Wearables.devices.collect { devices ->
-        _uiState.update { it.copy(devices = devices.toList().toImmutableList()) }
-        monitorDeviceMetadata(devices)
-      }
-    }
-  }
+  fun openRegistrationHelp() = repository.openRegistrationHelp()
 
-  private fun monitorDeviceMetadata(devices: Set<DeviceIdentifier>) {
-    val removed = deviceMonitoringJobs.keys - devices
-    removed.forEach { id ->
-      deviceMonitoringJobs[id]?.cancel()
-      deviceMonitoringJobs.remove(id)
-      deviceCompatibility.remove(id)
-      deviceNames.remove(id)
-    }
-    updateCompatibilityAndName()
+  fun closeRegistrationHelp() = repository.closeRegistrationHelp()
 
-    val added = devices - deviceMonitoringJobs.keys
-    added.forEach { id ->
-      deviceMonitoringJobs[id] = viewModelScope.launch {
-        Wearables.devicesMetadata[id]?.collect { metadata ->
-          deviceCompatibility[id] = metadata.compatibility
-          if (metadata.name.isNotBlank()) {
-            deviceNames[id] = metadata.name
-          }
-          updateCompatibilityAndName()
-          if (metadata.compatibility == DeviceCompatibility.DEVICE_UPDATE_REQUIRED) {
-            val name = metadata.name.ifBlank { id }
-            setError(application.getString(R.string.error_device_update_required, name))
-          }
-        }
-      }
-    }
-  }
+  fun setError(message: String) = repository.setError(message)
 
-  private fun updateCompatibilityAndName() {
-    val needsUpdate =
-        deviceCompatibility.values.any { it == DeviceCompatibility.DEVICE_UPDATE_REQUIRED }
-    val firstName = deviceNames.values.firstOrNull()
-    _uiState.update {
-      it.copy(
-          isFirmwareUpdateRequired = needsUpdate,
-          activeDeviceName = if (it.hasActiveDevice) firstName else null,
-      )
-    }
-  }
-
-  fun startRegistration(activity: Activity) {
-    Wearables.startRegistration(activity)
-  }
-
-  fun startUnregistration(activity: Activity) {
-    Wearables.startUnregistration(activity)
-  }
-
-  fun openFirmwareUpdate(activity: Activity) {
-    Wearables.openFirmwareUpdate(activity).onFailure { error, _ ->
-      setError(error.description)
-    }
-  }
-
-  fun openDATGlassesAppUpdate(activity: Activity) {
-    Wearables.openDATGlassesAppUpdate(activity).onFailure { error, _ ->
-      setError(error.getLocalizedDescription(application))
-    }
-  }
-
-  fun openRegistrationHelp() {
-    _uiState.update { it.copy(showRegistrationHelp = true) }
-  }
-
-  fun closeRegistrationHelp() {
-    _uiState.update { it.copy(showRegistrationHelp = false) }
-  }
-
-  fun setError(message: String) {
-    errorCounter += 1L
-    _uiState.update { it.copy(recentError = AppError(errorCounter, message)) }
-  }
-
-  fun clearError(id: Long) {
-    _uiState.update { state ->
-      if (state.recentError?.id == id) state.copy(recentError = null) else state
-    }
-  }
-
-  override fun onCleared() {
-    deviceMonitoringJobs.values.forEach { it.cancel() }
-    deviceMonitoringJobs.clear()
-    deviceSelectorJob?.cancel()
-  }
+  fun clearError(id: Long) = repository.clearError(id)
 }
