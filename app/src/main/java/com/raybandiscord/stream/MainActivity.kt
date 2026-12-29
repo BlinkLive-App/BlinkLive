@@ -348,6 +348,10 @@ class MainActivity : ComponentActivity() {
                   onDisconnectChat = streamViewModel::disconnectTwitchChat,
                   onToggleChatTts = streamViewModel::setChatTtsEnabled,
                   onTestChatVoice = streamViewModel::testChatVoice,
+                  onEnterBlackoutMode = {
+                    showTwitchSheet = false
+                    streamViewModel.setPocketBlackoutMode(true)
+                  },
                   onDismiss = { showTwitchSheet = false },
               )
             }

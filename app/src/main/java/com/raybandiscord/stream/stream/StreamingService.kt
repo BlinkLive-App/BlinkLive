@@ -49,18 +49,30 @@ class StreamingService : Service() {
     private const val ACTION_START_OR_UPDATE = "com.raybandiscord.stream.ACTION_START_OR_UPDATE"
     private const val ACTION_STOP_INTERNAL = "com.raybandiscord.stream.ACTION_STOP_SERVICE"
     const val ACTION_USER_STOP_ALL = "com.raybandiscord.stream.ACTION_USER_STOP_ALL"
+    const val ACTION_TOGGLE_MIC_MUTE = "com.raybandiscord.stream.ACTION_TOGGLE_MIC_MUTE"
 
     private const val EXTRA_NEEDS_MIC = "extra_needs_mic"
     private const val EXTRA_STATUS_TEXT = "extra_status_text"
+    private const val EXTRA_SHOW_MIC_ACTION = "extra_show_mic_action"
+    private const val EXTRA_IS_MIC_MUTED = "extra_is_mic_muted"
 
     @Volatile var onUserStopRequested: (() -> Unit)? = null
+    @Volatile var onToggleMicMuteRequested: (() -> Unit)? = null
 
-    fun startOrUpdate(context: Context, needsMicrophone: Boolean = false, statusText: String? = null) {
+    fun startOrUpdate(
+        context: Context,
+        needsMicrophone: Boolean = false,
+        statusText: String? = null,
+        showMicAction: Boolean = false,
+        isMicMuted: Boolean = false,
+    ) {
       val intent =
           Intent(context, StreamingService::class.java).apply {
             `package` = context.packageName
             action = ACTION_START_OR_UPDATE
             putExtra(EXTRA_NEEDS_MIC, needsMicrophone)
+            putExtra(EXTRA_SHOW_MIC_ACTION, showMicAction)
+            putExtra(EXTRA_IS_MIC_MUTED, isMicMuted)
             if (statusText != null) putExtra(EXTRA_STATUS_TEXT, statusText)
           }
       context.startForegroundService(intent)
@@ -97,18 +109,30 @@ class StreamingService : Service() {
     val action = intent?.action
     val requestedMic = intent?.getBooleanExtra(EXTRA_NEEDS_MIC, false) == true
     val statusText = intent?.getStringExtra(EXTRA_STATUS_TEXT)
+    val showMicAction = intent?.getBooleanExtra(EXTRA_SHOW_MIC_ACTION, false) == true
+    val isMicMuted = intent?.getBooleanExtra(EXTRA_IS_MIC_MUTED, false) == true
 
-    val fgType = resolveForegroundServiceType(requestedMic)
+    val fgType = resolveForegroundServiceType(requestedMic || action == ACTION_TOGGLE_MIC_MUTE)
     try {
       startForeground(
           NOTIFICATION_ID,
-          createNotification(statusText),
+          createNotification(
+              customBody = statusText,
+              showMicAction = showMicAction || action == ACTION_TOGGLE_MIC_MUTE,
+              isMicMuted = isMicMuted,
+          ),
           fgType,
       )
     } catch (e: Exception) {
       Log.e(TAG, "No se pudo iniciar o actualizar el servicio en primer plano", e)
       stopSelf()
       return START_NOT_STICKY
+    }
+
+    if (action == ACTION_TOGGLE_MIC_MUTE) {
+      onToggleMicMuteRequested?.invoke()
+      acquireAndMaintainLocks()
+      return START_STICKY
     }
 
     if (action == ACTION_USER_STOP_ALL) {
@@ -163,7 +187,11 @@ class StreamingService : Service() {
     getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
   }
 
-  private fun createNotification(customBody: String?): Notification {
+  private fun createNotification(
+      customBody: String?,
+      showMicAction: Boolean = false,
+      isMicMuted: Boolean = false,
+  ): Notification {
     val openIntent =
         PendingIntent.getActivity(
             this,
@@ -187,13 +215,35 @@ class StreamingService : Service() {
 
     val bodyText = customBody?.takeIf { it.isNotBlank() } ?: getString(R.string.notification_body)
 
-    return NotificationCompat.Builder(this, CHANNEL_ID)
-        .setContentTitle(getString(R.string.notification_title))
-        .setContentText(bodyText)
-        .setSmallIcon(R.drawable.ic_notification)
-        .setOngoing(true)
-        .setOnlyAlertOnce(true)
-        .setContentIntent(openIntent)
+    val builder =
+        NotificationCompat.Builder(this, CHANNEL_ID)
+            .setContentTitle(getString(R.string.notification_title))
+            .setContentText(bodyText)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setContentIntent(openIntent)
+
+    if (showMicAction) {
+      val toggleMicIntent =
+          PendingIntent.getService(
+              this,
+              2,
+              Intent(this, StreamingService::class.java).apply {
+                `package` = packageName
+                action = ACTION_TOGGLE_MIC_MUTE
+              },
+              PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+          )
+      builder.addAction(
+          if (isMicMuted) android.R.drawable.ic_lock_silent_mode
+          else android.R.drawable.ic_btn_speak_now,
+          getString(if (isMicMuted) R.string.twitch_unmute_toggle else R.string.twitch_mute_toggle),
+          toggleMicIntent,
+      )
+    }
+
+    return builder
         .addAction(
             android.R.drawable.ic_media_pause,
             getString(R.string.notification_action_stop),
