@@ -238,4 +238,107 @@ class TwitchRtmpAndFlvTest {
     assertNotNull(receivedAudio.get())
     assertNotNull(receivedVideo.get())
   }
+
+  @Test
+  fun rtmpClient_eofAfterPublish_throwsClearRejectionMessage() {
+    val server = ServerSocket(0)
+    val port = server.localPort
+    val serverThread =
+        thread(isDaemon = true) {
+          server.use { ss ->
+            ss.accept().use { sock ->
+              val din = DataInputStream(sock.getInputStream())
+              val dout = DataOutputStream(sock.getOutputStream())
+              val c0 = din.readUnsignedByte()
+              assertEquals(3, c0)
+              val c1 = ByteArray(1536)
+              din.readFully(c1)
+              dout.writeByte(3)
+              dout.write(ByteArray(1536))
+              dout.write(c1)
+              dout.flush()
+              val c2 = ByteArray(1536)
+              din.readFully(c2)
+
+              var inChunkSize = 128
+              fun writeServerCmd(streamId: Int, payload: ByteArray) {
+                dout.writeByte(3)
+                dout.writeByte(0)
+                dout.writeByte(0)
+                dout.writeByte(0)
+                dout.writeByte((payload.size ushr 16) and 0xFF)
+                dout.writeByte((payload.size ushr 8) and 0xFF)
+                dout.writeByte(payload.size and 0xFF)
+                dout.writeByte(20)
+                dout.writeByte(streamId and 0xFF)
+                dout.writeByte((streamId ushr 8) and 0xFF)
+                dout.writeByte((streamId ushr 16) and 0xFF)
+                dout.writeByte((streamId ushr 24) and 0xFF)
+                dout.write(payload)
+                dout.flush()
+              }
+
+              while (true) {
+                val first = din.readUnsignedByte()
+                val fmt = (first ushr 6) and 0x03
+                assertEquals(0, fmt)
+                din.skipBytes(3)
+                val len = (din.readUnsignedByte() shl 16) or (din.readUnsignedByte() shl 8) or din.readUnsignedByte()
+                val typeId = din.readUnsignedByte()
+                din.skipBytes(4)
+                val buf = ByteArray(len)
+                var read = 0
+                while (read < len) {
+                  if (read > 0) din.readUnsignedByte()
+                  val take = minOf(inChunkSize, len - read)
+                  din.readFully(buf, read, take)
+                  read += take
+                }
+                if (typeId == 1 && len >= 4) {
+                  inChunkSize =
+                      ((buf[0].toInt() and 0x7F) shl 24) or
+                          ((buf[1].toInt() and 0xFF) shl 16) or
+                          ((buf[2].toInt() and 0xFF) shl 8) or
+                          (buf[3].toInt() and 0xFF)
+                } else if (typeId == 20) {
+                  val cmd = Amf0.decodeAll(buf).firstOrNull() as? String
+                  when (cmd) {
+                    "connect" ->
+                        writeServerCmd(
+                            0,
+                            Amf0.encodeAll(
+                                "_result",
+                                1.0,
+                                mapOf("fmsVer" to "FMS/3,5"),
+                                mapOf("code" to "NetConnection.Connect.Success"),
+                            ),
+                        )
+                    "createStream" -> writeServerCmd(0, Amf0.encodeAll("_result", 4.0, null, 1.0))
+                    "publish" -> {
+                      // Simula el comportamiento real de Twitch cuando rechaza la clave: cierra sin texto.
+                      break
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+
+    var caught: Exception? = null
+    try {
+      RtmpClient().use { client ->
+        client.connectAndPublish("rtmp://127.0.0.1:$port/app", "live_bad_key")
+      }
+    } catch (e: Exception) {
+      caught = e
+    }
+    serverThread.join(2_000)
+
+    assertNotNull(caught)
+    assertTrue(
+        "Se esperaba mensaje claro de rechazo, llegó: ${caught?.message}",
+        caught?.message?.contains("rechazó", ignoreCase = true) == true,
+    )
+  }
 }
