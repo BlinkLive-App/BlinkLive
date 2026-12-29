@@ -20,6 +20,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.VolumeUp
+import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.GraphicEq
 import androidx.compose.material.icons.outlined.Mic
 import androidx.compose.material.icons.outlined.MicOff
@@ -79,6 +80,7 @@ fun TwitchLiveSheet(
     onDisconnectChat: () -> Unit,
     onToggleChatTts: (Boolean) -> Unit,
     onTestChatVoice: (String) -> Unit,
+    onEnterBlackoutMode: () -> Unit,
     onDismiss: () -> Unit,
 ) {
   var channelInput by remember(streamState.twitchChannel) { mutableStateOf(streamState.twitchChannel) }
@@ -219,6 +221,24 @@ fun TwitchLiveSheet(
                     fontSize = 12.sp,
                 )
               }
+            }
+
+            OutlinedButton(
+                onClick = onEnterBlackoutMode,
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(10.dp),
+                border = BorderStroke(1.dp, AppColors.CardStroke),
+            ) {
+              Icon(
+                  imageVector = Icons.Outlined.DarkMode,
+                  contentDescription = null,
+                  modifier = Modifier.size(18.dp),
+              )
+              Spacer(modifier = Modifier.width(8.dp))
+              Text(
+                  text = stringResource(R.string.stream_blackout_title),
+                  fontSize = 12.sp,
+              )
             }
           }
         }

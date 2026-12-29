@@ -6,6 +6,8 @@ import android.net.Network
 import android.net.NetworkCapabilities
 import android.net.NetworkRequest
 import android.os.SystemClock
+import android.os.VibrationEffect
+import android.os.VibratorManager
 import android.util.Log
 import com.meta.wearable.dat.camera.Camera
 import com.meta.wearable.dat.camera.Stream
@@ -122,6 +124,10 @@ private constructor(
   private var lastStreamError: StreamError? = null
   private var foregroundServiceRunning = false
   private var pendingTwitchStartAfterGlasses = false
+  private var previousTwitchStatus = TwitchPublishStatus.IDLE
+  private var previousAutoReconnecting = false
+  private var lastNotificationSecondsBucket = -1L
+  private var lastNotificationKey = ""
 
   private var connectJob: Job? = null
   private var autoReconnectJob: Job? = null
@@ -137,6 +143,7 @@ private constructor(
     StreamingService.onUserStopRequested = {
       scope.launch { stopAllOutputsAndSession() }
     }
+    StreamingService.onToggleMicMuteRequested = { toggleMicMuted() }
     registerNetworkCallback()
 
     scope.launch {
@@ -157,6 +164,14 @@ private constructor(
     }
     scope.launch {
       twitchPublisher.state.collect { tw ->
+        val droppedFromLive =
+            previousTwitchStatus == TwitchPublishStatus.LIVE &&
+                (tw.status == TwitchPublishStatus.RECONNECTING ||
+                    tw.status == TwitchPublishStatus.ERROR)
+        previousTwitchStatus = tw.status
+        if (droppedFromLive) {
+          vibrateDisconnectAlert()
+        }
         _uiState.update {
           it.copy(
               twitchStatus = tw.status,
@@ -943,8 +958,34 @@ private constructor(
     _uiState.update { it.copy(jpegQuality = quality.coerceIn(50, 90)) }
   }
 
+  private fun vibrateDisconnectAlert() {
+    runCatching {
+      val vm = application.getSystemService(VibratorManager::class.java) ?: return
+      val vibrator = vm.defaultVibrator
+      if (!vibrator.hasVibrator()) return
+      vibrator.vibrate(VibrationEffect.createWaveform(longArrayOf(0L, 120L, 90L, 180L), -1))
+    }
+  }
+
+  private fun formatElapsedDuration(totalSeconds: Long): String {
+    val secs = totalSeconds.coerceAtLeast(0L)
+    val h = secs / 3600L
+    val m = (secs % 3600L) / 60L
+    val s = secs % 60L
+    return if (h > 0L) {
+      String.format(Locale.US, "%d:%02d:%02d", h, m, s)
+    } else {
+      String.format(Locale.US, "%02d:%02d", m, s)
+    }
+  }
+
   private fun syncForegroundService() {
     val st = _uiState.value
+    if (st.isAutoReconnecting && !previousAutoReconnecting) {
+      vibrateDisconnectAlert()
+    }
+    previousAutoReconnecting = st.isAutoReconnecting
+
     val shouldRun =
         stream != null ||
             userWantsGlassesStream ||
@@ -955,21 +996,33 @@ private constructor(
 
     if (shouldRun) {
       foregroundServiceRunning = true
+      val isTwitchLive = st.twitchStatus == TwitchPublishStatus.LIVE
       val statusText =
           when {
-            st.twitchStatus == TwitchPublishStatus.LIVE ->
-                application.getString(R.string.notification_body_twitch_live)
+            isTwitchLive ->
+                "${application.getString(R.string.notification_body_twitch_live)} · ${formatElapsedDuration(st.twitchLiveSeconds)}"
             st.twitchStatus == TwitchPublishStatus.RECONNECTING || st.isAutoReconnecting ->
                 application.getString(R.string.notification_body_reconnecting)
             else -> application.getString(R.string.notification_body)
           }
+      val secondsBucket = if (isTwitchLive) st.twitchLiveSeconds / 5L else -1L
+      val key = "${st.twitchStatus}|${st.isAutoReconnecting}|${st.isMicMuted}|${st.isTwitchLiveOrConnecting}"
+      if (key == lastNotificationKey && isTwitchLive && secondsBucket == lastNotificationSecondsBucket) {
+        return
+      }
+      lastNotificationKey = key
+      lastNotificationSecondsBucket = secondsBucket
       StreamingService.startOrUpdate(
           context = application,
           needsMicrophone = st.isTwitchLiveOrConnecting,
           statusText = statusText,
+          showMicAction = st.isTwitchLiveOrConnecting,
+          isMicMuted = st.isMicMuted,
       )
     } else if (foregroundServiceRunning) {
       foregroundServiceRunning = false
+      lastNotificationKey = ""
+      lastNotificationSecondsBucket = -1L
       StreamingService.stop(application)
     }
   }
