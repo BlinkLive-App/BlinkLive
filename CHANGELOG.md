@@ -1,5 +1,12 @@
 # Cambios
 
+## 1.0.0-beta.4
+
+- **Diagnóstico claro de Twitch:** detecta cuando Twitch cierra la conexión en seco al publicar (`EOFException`) o devuelve `BadName`, detiene el bucle infinito de reconexión y muestra el motivo exacto en pantalla mientras intenta conectar o reconectar.
+- **Modo Bolsillo mejorado:** botón directo de 1 toque **«Modo bolsillo»** dentro de la tarjeta activa de Twitch (pantalla negra OLED, brillo mínimo y desbloqueo por doble toque).
+- **Controles en la notificación de bloqueo:** botón rápido **«Silenciar / Activar micro»** y cronómetro en vivo del directo de Twitch (actualizado cada 5 s para ahorrar batería).
+- **Aviso háptico:** vibración corta de doble pulso si se corta el directo de Twitch o las gafas entran en reconexión.
+
 ## 1.0.0-beta.3
 
 - **Pantalla apagada y bolsillo:** motor persistente en segundo plano con `WakeLock` renovable, `WifiLock` de baja latencia, aviso en un toque contra cierres por batería, botón «Detener» en la pantalla de bloqueo y ahorro de CPU sin renderizar vista previa cuando la pantalla está apagada.
