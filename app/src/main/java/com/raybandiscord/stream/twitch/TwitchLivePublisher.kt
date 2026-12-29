@@ -288,10 +288,14 @@ class TwitchLivePublisher(private val appContext: Context) {
           }
         } catch (e: Exception) {
           if (!running.get()) break
-          val msg = e.message.orEmpty()
+          val rawMsg = e.message?.trim().orEmpty()
+          val msg = if (rawMsg.isNotEmpty()) rawMsg else e::class.java.simpleName
           Log.w(TAG, "Corte o fallo en sesión RTMP: $msg")
-          // Si Twitch rechazó explícitamente la Stream Key, paramos y avisamos sin bucle infinito
-          if (msg.contains("rechazó", ignoreCase = true) || msg.contains("Rejected", ignoreCase = true)) {
+          // Si Twitch rechazó explícitamente la Stream Key o cerró en publish, paramos y avisamos sin bucle infinito
+          if (msg.contains("rechazó", ignoreCase = true) ||
+              msg.contains("Rejected", ignoreCase = true) ||
+              msg.contains("BadName", ignoreCase = true)
+          ) {
             _state.value =
                 _state.value.copy(
                     status = TwitchPublishStatus.ERROR,
@@ -305,7 +309,7 @@ class TwitchLivePublisher(private val appContext: Context) {
               _state.value.copy(
                   status = TwitchPublishStatus.RECONNECTING,
                   reconnectAttempt = attempt,
-                  errorMessage = msg.takeIf { it.isNotBlank() },
+                  errorMessage = msg,
               )
           sendQueue.clear()
           delay(AutoReconnectPolicy.backoffDelayMs(attempt))

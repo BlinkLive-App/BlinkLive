@@ -6,6 +6,7 @@ import java.io.ByteArrayOutputStream
 import java.io.Closeable
 import java.io.DataInputStream
 import java.io.DataOutputStream
+import java.io.EOFException
 import java.io.IOException
 import java.net.InetSocketAddress
 import java.net.Socket
@@ -140,7 +141,11 @@ class RtmpClient(
     totalBytesRead = 0L
     lastAckSentAt = 0L
 
-    performHandshake(din, dout)
+    try {
+      performHandshake(din, dout)
+    } catch (_: EOFException) {
+      throw IOException("El servidor RTMP cerró la conexión durante el handshake inicial.")
+    }
 
     // Aumentar tamaño de chunk saliente a 4096 B para reducir overhead en paquetes de vídeo H.264
     sendSetChunkSize(OUT_CHUNK_SIZE)
@@ -369,7 +374,12 @@ class RtmpClient(
   private fun awaitCommandResult(expectedTxId: Int): List<Any?> {
     val deadline = System.currentTimeMillis() + readTimeoutMs
     while (System.currentTimeMillis() < deadline) {
-      val msg = readNextMessage()
+      val msg =
+          try {
+            readNextMessage()
+          } catch (_: EOFException) {
+            throw IOException("El servidor RTMP cerró la conexión antes de responder (txId=$expectedTxId).")
+          }
       if (msg.typeId == MSG_COMMAND_AMF0) {
         val args = Amf0.decodeAll(msg.payload)
         val cmd = args.getOrNull(0) as? String ?: continue
@@ -388,7 +398,15 @@ class RtmpClient(
   private fun awaitPublishStart() {
     val deadline = System.currentTimeMillis() + readTimeoutMs
     while (System.currentTimeMillis() < deadline) {
-      val msg = readNextMessage()
+      val msg =
+          try {
+            readNextMessage()
+          } catch (_: EOFException) {
+            throw IOException(
+                "Twitch rechazó la clave o cerró la conexión al iniciar el directo. " +
+                    "Revisa tu Stream Key (empieza por live_...) y vuelve a intentarlo.",
+            )
+          }
       if (msg.typeId == MSG_COMMAND_AMF0) {
         val args = Amf0.decodeAll(msg.payload)
         val cmd = args.getOrNull(0) as? String ?: continue
@@ -399,7 +417,11 @@ class RtmpClient(
           val info = args.getOrNull(3) as? Map<*, *>
           val level = info?.get("level")?.toString().orEmpty()
           val code = info?.get("code")?.toString().orEmpty()
-          if (level.equals("error", ignoreCase = true) || code.contains("Failed") || code.contains("Rejected")) {
+          if (level.equals("error", ignoreCase = true) ||
+              code.contains("Failed") ||
+              code.contains("Rejected") ||
+              code.contains("BadName")
+          ) {
             val desc = info?.get("description")?.toString().orEmpty()
             throw IOException("Twitch rechazó la clave o emisión ($code): $desc")
           }

@@ -172,6 +172,17 @@ fun TwitchLiveSheet(
               }
             }
 
+            if (streamState.twitchStatus != TwitchPublishStatus.LIVE) {
+              streamState.twitchErrorMessage?.takeIf { it.isNotBlank() }?.let { err ->
+                Text(
+                    text = err,
+                    color = AppColors.WarningAmber,
+                    fontSize = 12.sp,
+                    lineHeight = 16.sp,
+                )
+              }
+            }
+
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
