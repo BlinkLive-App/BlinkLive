@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -20,16 +21,20 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.HelpOutline
+import androidx.compose.material.icons.outlined.BatterySaver
 import androidx.compose.material.icons.outlined.BugReport
 import androidx.compose.material.icons.outlined.Cast
 import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material.icons.automirrored.outlined.HelpOutline
+import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.material.icons.rounded.Link
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -54,10 +59,16 @@ import com.raybandiscord.stream.wearables.WearablesUiState
 @Composable
 fun HomeScreen(
     wearablesState: WearablesUiState,
+    isBatteryOptimizationIgnored: Boolean,
+    hasUpdateAvailable: Boolean,
     onConnectClick: () -> Unit,
-    onOpenGuide: () -> Unit,
+    onOpenOnboarding: () -> Unit,
     onOpenSimulator: () -> Unit,
     onOpenRegistrationHelp: () -> Unit,
+    onRequestBatteryExemption: () -> Unit,
+    onToggleEnglishSystem: () -> Unit,
+    onOpenLanguageSheet: () -> Unit,
+    onCheckUpdates: () -> Unit,
 ) {
   Box(
       modifier =
@@ -73,11 +84,73 @@ fun HomeScreen(
         modifier =
             Modifier.fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp, vertical = 28.dp),
+                .padding(horizontal = 24.dp, vertical = 18.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(20.dp),
+        verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
-      Spacer(modifier = Modifier.height(12.dp))
+      // Barra superior rápida: Idioma EN ↔ Sistema + Selector 15 idiomas + Actualizar en 1 toque
+      Row(
+          modifier = Modifier.fillMaxWidth(),
+          horizontalArrangement = Arrangement.SpaceBetween,
+          verticalAlignment = Alignment.CenterVertically,
+      ) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+          OutlinedButton(
+              onClick = onToggleEnglishSystem,
+              contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+              modifier = Modifier.height(34.dp),
+              shape = RoundedCornerShape(10.dp),
+              border = BorderStroke(1.dp, AppColors.CardStroke),
+              colors = ButtonDefaults.outlinedButtonColors(contentColor = AppColors.TextPrimary),
+          ) {
+            Text(
+                text = stringResource(R.string.lang_toggle_en_sys),
+                fontSize = 12.sp,
+                fontWeight = FontWeight.SemiBold,
+            )
+          }
+          IconButton(onClick = onOpenLanguageSheet, modifier = Modifier.size(34.dp)) {
+            Icon(
+                imageVector = Icons.Outlined.Language,
+                contentDescription = stringResource(R.string.lang_sheet_title),
+                tint = AppColors.TextSecondary,
+                modifier = Modifier.size(20.dp),
+            )
+          }
+        }
+
+        OutlinedButton(
+            onClick = onCheckUpdates,
+            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+            modifier = Modifier.height(34.dp),
+            shape = RoundedCornerShape(10.dp),
+            border =
+                BorderStroke(
+                    1.dp,
+                    if (hasUpdateAvailable) AppColors.LiveGreen else AppColors.CardStroke,
+                ),
+            colors =
+                ButtonDefaults.outlinedButtonColors(
+                    contentColor =
+                        if (hasUpdateAvailable) AppColors.LiveGreen else AppColors.TextSecondary,
+                ),
+        ) {
+          Icon(
+              imageVector = Icons.Outlined.SystemUpdate,
+              contentDescription = null,
+              modifier = Modifier.size(16.dp),
+          )
+          Spacer(modifier = Modifier.width(5.dp))
+          Text(
+              text = stringResource(R.string.update_button_short),
+              fontSize = 12.sp,
+              fontWeight = FontWeight.SemiBold,
+          )
+        }
+      }
 
       // Icono principal
       Box(
@@ -110,12 +183,59 @@ fun HomeScreen(
             textAlign = TextAlign.Center,
         )
         Text(
-            text = "Transmite en primera persona con tus Ray-Ban Meta Gen 3 en Discord móvil y OBS / PC por Wi-Fi.",
+            text = stringResource(R.string.home_subtitle),
             color = AppColors.TextSecondary,
-            fontSize = 15.sp,
+            fontSize = 14.sp,
             textAlign = TextAlign.Center,
-            lineHeight = 22.sp,
+            lineHeight = 21.sp,
         )
+      }
+
+      // Aviso de modo bolsillo (si Android aún aplica ahorro de batería a la app)
+      if (!isBatteryOptimizationIgnored) {
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(16.dp),
+            color = AppColors.LiveGreen.copy(alpha = 0.12f),
+            border = BorderStroke(1.dp, AppColors.LiveGreen.copy(alpha = 0.45f)),
+        ) {
+          Row(
+              modifier = Modifier.padding(14.dp),
+              horizontalArrangement = Arrangement.spacedBy(12.dp),
+              verticalAlignment = Alignment.CenterVertically,
+          ) {
+            Icon(
+                imageVector = Icons.Outlined.BatterySaver,
+                contentDescription = null,
+                tint = AppColors.LiveGreen,
+                modifier = Modifier.size(24.dp),
+            )
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+              Text(
+                  text = stringResource(R.string.pocket_battery_banner_title),
+                  color = AppColors.TextPrimary,
+                  fontSize = 13.sp,
+                  fontWeight = FontWeight.SemiBold,
+              )
+              Text(
+                  text = stringResource(R.string.pocket_battery_banner_body),
+                  color = AppColors.TextSecondary,
+                  fontSize = 12.sp,
+                  lineHeight = 16.sp,
+              )
+            }
+            TextButton(onClick = onRequestBatteryExemption) {
+              Text(
+                  text = stringResource(R.string.pocket_battery_banner_cta),
+                  color = AppColors.LiveGreen,
+                  fontWeight = FontWeight.Bold,
+              )
+            }
+          }
+        }
       }
 
       // Tarjeta de preparación rápida
@@ -130,32 +250,28 @@ fun HomeScreen(
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
           Text(
-              text = "Antes de conectar (solo la primera vez)",
+              text = stringResource(R.string.home_prep_title),
               color = AppColors.TextPrimary,
               fontSize = 15.sp,
               fontWeight = FontWeight.SemiBold,
           )
           SetupStepRow(
               icon = Icons.Outlined.CheckCircle,
-              title = "Gafas emparejadas en Meta AI",
-              subtitle = "Asegúrate de tener tus Ray-Ban Meta Gen 3 encendidas y cerca.",
+              title = stringResource(R.string.home_step1_title),
+              subtitle = stringResource(R.string.home_step1_sub),
           )
           SetupStepRow(
               icon = Icons.Outlined.Settings,
-              title = "Activa el Modo Desarrollador",
-              subtitle =
-                  "En Meta AI ve a Ajustes → Información de la app, pulsa 5 veces sobre la versión y activa Modo Desarrollador.",
+              title = stringResource(R.string.home_step2_title),
+              subtitle = stringResource(R.string.home_step2_sub),
           )
           SetupStepRow(
               icon = Icons.Outlined.Cast,
-              title = "Lista para Discord y OBS",
-              subtitle =
-                  "Una vez conectadas tendrás Modo Limpio para Discord Android y servidor Wi-Fi MJPEG para PC.",
+              title = stringResource(R.string.home_step3_title),
+              subtitle = stringResource(R.string.home_step3_sub),
           )
         }
       }
-
-      Spacer(modifier = Modifier.height(4.dp))
 
       // Botón principal conectar
       Button(
@@ -179,7 +295,7 @@ fun HomeScreen(
           )
           Spacer(modifier = Modifier.width(12.dp))
           Text(
-              text = "Esperando a Meta AI...",
+              text = stringResource(R.string.home_connecting_meta),
               fontSize = 16.sp,
               fontWeight = FontWeight.SemiBold,
           )
@@ -191,7 +307,7 @@ fun HomeScreen(
           )
           Spacer(modifier = Modifier.width(10.dp))
           Text(
-              text = "Conectar con Meta AI",
+              text = stringResource(R.string.home_connect_button),
               fontSize = 16.sp,
               fontWeight = FontWeight.SemiBold,
           )
@@ -200,7 +316,7 @@ fun HomeScreen(
 
       if (!wearablesState.canRegister) {
         Text(
-            text = "Concede los permisos de Bluetooth cuando Android los solicite para activar el botón.",
+            text = stringResource(R.string.home_bt_hint),
             color = AppColors.WarningAmber,
             fontSize = 13.sp,
             textAlign = TextAlign.Center,
@@ -216,7 +332,7 @@ fun HomeScreen(
       }
 
       OutlinedButton(
-          onClick = onOpenGuide,
+          onClick = onOpenOnboarding,
           modifier = Modifier.fillMaxWidth().height(50.dp),
           shape = RoundedCornerShape(14.dp),
           border = BorderStroke(1.dp, AppColors.CardStroke),
@@ -228,7 +344,11 @@ fun HomeScreen(
             modifier = Modifier.size(20.dp),
         )
         Spacer(modifier = Modifier.width(8.dp))
-        Text(text = "¿Cómo transmitir en Discord?", fontSize = 15.sp, fontWeight = FontWeight.Medium)
+        Text(
+            text = stringResource(R.string.home_guide_button),
+            fontSize = 15.sp,
+            fontWeight = FontWeight.Medium,
+        )
       }
 
       TextButton(onClick = onOpenSimulator) {
@@ -240,7 +360,7 @@ fun HomeScreen(
         )
         Spacer(modifier = Modifier.width(6.dp))
         Text(
-            text = "Probar con simulador (sin gafas)",
+            text = stringResource(R.string.home_simulator_button),
             color = AppColors.TextMuted,
             fontSize = 14.sp,
         )

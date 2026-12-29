@@ -12,6 +12,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -27,13 +28,18 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.automirrored.outlined.RotateRight
+import androidx.compose.material.icons.outlined.BatterySaver
 import androidx.compose.material.icons.outlined.BugReport
 import androidx.compose.material.icons.outlined.Flip
 import androidx.compose.material.icons.outlined.Fullscreen
+import androidx.compose.material.icons.outlined.Headphones
+import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.LinkOff
+import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.Wifi
 import androidx.compose.material.icons.rounded.AspectRatio
+import androidx.compose.material.icons.rounded.CellTower
 import androidx.compose.material.icons.rounded.CropFree
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Stop
@@ -85,14 +91,18 @@ import com.raybandiscord.stream.ui.theme.AppColors
 import com.raybandiscord.stream.wearables.WearablesUiState
 import kotlinx.coroutines.delay
 
+private val TwitchAccent = Color(0xFF9146FF)
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun StreamScreen(
     wearablesState: WearablesUiState,
     streamState: StreamUiState,
+    hasUpdateAvailable: Boolean,
     onStartBroadcast: () -> Unit,
     onStopStream: () -> Unit,
     onEndSession: () -> Unit,
+    onOpenTwitchSheet: () -> Unit,
     onRotate: () -> Unit,
     onToggleMirror: () -> Unit,
     onToggleFillScreen: () -> Unit,
@@ -103,9 +113,14 @@ fun StreamScreen(
     onSelectFps: (Int) -> Unit,
     onOpenWifiSheet: () -> Unit,
     onOpenGuide: () -> Unit,
+    onOpenOnboarding: () -> Unit,
     onOpenSimulator: () -> Unit,
     onOpenDiscord: () -> Unit,
     onDisconnect: () -> Unit,
+    onRequestBatteryExemption: () -> Unit,
+    onToggleEnglishSystem: () -> Unit,
+    onOpenLanguageSheet: () -> Unit,
+    onCheckUpdates: () -> Unit,
     onOpenFirmwareUpdate: () -> Unit,
     onOpenDatAppUpdate: () -> Unit,
     onConfirmCameraPermission: () -> Unit,
@@ -136,12 +151,11 @@ fun StreamScreen(
                 }
               },
   ) {
-    // Capa de vídeo de las gafas a pantalla completa
     val frame = streamState.currentFrame
     if (frame != null && !streamState.isPocketBlackoutMode) {
       Image(
           bitmap = frame.asImageBitmap(),
-          contentDescription = "Vídeo en directo de Ray-Ban Meta",
+          contentDescription = null,
           contentScale = if (streamState.fillScreen) ContentScale.Crop else ContentScale.Fit,
           modifier =
               Modifier.fillMaxSize().graphicsLayer {
@@ -151,7 +165,7 @@ fun StreamScreen(
       )
     }
 
-    // Modo Pantalla Negra (ahorro OLED para OBS / Discord PC)
+    // Modo Bolsillo / Pantalla Negra (OLED apagado o bloqueo en bolsillo)
     if (streamState.isPocketBlackoutMode) {
       Box(
           modifier = Modifier.fillMaxSize().background(Color.Black).padding(32.dp),
@@ -162,31 +176,28 @@ fun StreamScreen(
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
           Text(
-              text = "OBS / Wi-Fi activo",
+              text = stringResource(R.string.stream_blackout_title),
               color = Color(0xFF4F545C),
               fontSize = 15.sp,
               fontWeight = FontWeight.SemiBold,
+              textAlign = TextAlign.Center,
           )
           streamState.browserUrl?.let { url ->
             Text(text = url, color = Color(0xFF3E4249), fontSize = 14.sp)
           }
-          Text(
-              text = "${streamState.wifiClientCount} visor(es) conectado(s)",
-              color = Color(0xFF35383E),
-              fontSize = 13.sp,
-          )
           Spacer(modifier = Modifier.height(14.dp))
           Text(
-              text = "Toca dos veces para volver",
+              text = stringResource(R.string.stream_blackout_hint),
               color = Color(0xFF43474F),
               fontSize = 13.sp,
+              textAlign = TextAlign.Center,
           )
         }
       }
       return@Box
     }
 
-    // Modo Limpio para Discord Android (cero controles, aviso efímero)
+    // Modo Limpio Discord Android
     if (streamState.isCleanDiscordMode) {
       AnimatedVisibility(
           visible = showCleanHint,
@@ -199,7 +210,7 @@ fun StreamScreen(
             shape = RoundedCornerShape(50),
         ) {
           Text(
-              text = "Toca la pantalla para mostrar controles",
+              text = stringResource(R.string.stream_clean_hint),
               color = Color.White,
               fontSize = 13.sp,
               modifier = Modifier.padding(horizontal = 16.dp, vertical = 9.dp),
@@ -209,106 +220,194 @@ fun StreamScreen(
       return@Box
     }
 
-    // Gradientes sutiles arriba y abajo para legibilidad sobre el vídeo
+    // Gradientes de legibilidad
     Box(
         modifier =
             Modifier.fillMaxWidth()
-                .height(140.dp)
+                .height(155.dp)
                 .align(Alignment.TopCenter)
                 .background(
                     Brush.verticalGradient(
-                        listOf(Color.Black.copy(alpha = 0.72f), Color.Transparent),
+                        listOf(Color.Black.copy(alpha = 0.76f), Color.Transparent),
                     ),
                 ),
     )
     Box(
         modifier =
             Modifier.fillMaxWidth()
-                .height(220.dp)
+                .height(250.dp)
                 .align(Alignment.BottomCenter)
                 .background(
                     Brush.verticalGradient(
-                        listOf(Color.Transparent, Color.Black.copy(alpha = 0.85f)),
+                        listOf(Color.Transparent, Color.Black.copy(alpha = 0.88f)),
                     ),
                 ),
     )
 
-    // Interfaz normal de control
     Column(
-        modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 16.dp, vertical = 12.dp),
+        modifier =
+            Modifier.fillMaxSize()
+                .safeDrawingPadding()
+                .padding(horizontal = 16.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.SpaceBetween,
     ) {
-      // BARRA SUPERIOR
-      Row(
-          modifier = Modifier.fillMaxWidth(),
-          horizontalArrangement = Arrangement.SpaceBetween,
-          verticalAlignment = Alignment.CenterVertically,
-      ) {
-        StatusPill(
-            deviceName = wearablesState.activeDeviceName,
-            streamState = streamState,
-        )
+      // BARRA SUPERIOR (Estado + Herramientas + EN↔Sistema + Idioma + Update)
+      Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+          StatusPill(
+              deviceName = wearablesState.activeDeviceName,
+              streamState = streamState,
+          )
 
-        Row(horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically) {
-          Box {
-            IconButton(onClick = onOpenWifiSheet) {
+          Row(
+              horizontalArrangement = Arrangement.spacedBy(0.dp),
+              verticalAlignment = Alignment.CenterVertically,
+          ) {
+            IconButton(onClick = onOpenTwitchSheet, modifier = Modifier.size(38.dp)) {
               Icon(
-                  imageVector = Icons.Outlined.Wifi,
-                  contentDescription = "Servidor Wi-Fi OBS",
-                  tint = if (streamState.isWifiServerEnabled) AppColors.LiveGreen else Color.White,
+                  imageVector = Icons.Outlined.Headphones,
+                  contentDescription = stringResource(R.string.twitch_sheet_title),
+                  tint =
+                      when {
+                        streamState.isTwitchLive -> TwitchAccent
+                        streamState.isChatConnected -> AppColors.LiveGreen
+                        else -> Color.White
+                      },
               )
             }
-            if (streamState.isWifiServerEnabled) {
-              Box(
-                  modifier =
-                      Modifier.align(Alignment.TopEnd)
-                          .padding(top = 6.dp, end = 6.dp)
-                          .size(16.dp)
-                          .clip(CircleShape)
-                          .background(AppColors.LiveGreen),
-                  contentAlignment = Alignment.Center,
+            Box {
+              IconButton(onClick = onOpenWifiSheet, modifier = Modifier.size(38.dp)) {
+                Icon(
+                    imageVector = Icons.Outlined.Wifi,
+                    contentDescription = "Wi-Fi OBS",
+                    tint = if (streamState.isWifiServerEnabled) AppColors.LiveGreen else Color.White,
+                )
+              }
+              if (streamState.isWifiServerEnabled) {
+                Box(
+                    modifier =
+                        Modifier.align(Alignment.TopEnd)
+                            .padding(top = 4.dp, end = 4.dp)
+                            .size(15.dp)
+                            .clip(CircleShape)
+                            .background(AppColors.LiveGreen),
+                    contentAlignment = Alignment.Center,
+                ) {
+                  Text(
+                      text = streamState.wifiClientCount.coerceAtMost(9).toString(),
+                      color = Color.White,
+                      fontSize = 9.sp,
+                      fontWeight = FontWeight.Bold,
+                  )
+                }
+              }
+            }
+            IconButton(onClick = { showVideoSettings = true }, modifier = Modifier.size(38.dp)) {
+              Icon(imageVector = Icons.Outlined.Tune, contentDescription = null, tint = Color.White)
+            }
+            IconButton(onClick = onOpenOnboarding, modifier = Modifier.size(38.dp)) {
+              Icon(
+                  imageVector = Icons.AutoMirrored.Outlined.HelpOutline,
+                  contentDescription = null,
+                  tint = Color.White,
+              )
+            }
+            IconButton(onClick = onDisconnect, modifier = Modifier.size(38.dp)) {
+              Icon(
+                  imageVector = Icons.Outlined.LinkOff,
+                  contentDescription = null,
+                  tint = AppColors.TextSecondary,
+              )
+            }
+          }
+        }
+
+        // Segunda fila compacta: EN ↔ Sistema, 15 idiomas, Auto-update, Guía Discord, Simulador
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+          Row(
+              horizontalArrangement = Arrangement.spacedBy(6.dp),
+              verticalAlignment = Alignment.CenterVertically,
+          ) {
+            OutlinedButton(
+                onClick = onToggleEnglishSystem,
+                contentPadding = PaddingValues(horizontal = 9.dp, vertical = 2.dp),
+                modifier = Modifier.height(30.dp),
+                shape = RoundedCornerShape(9.dp),
+                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.2f)),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White),
+            ) {
+              Text(
+                  text = stringResource(R.string.lang_toggle_en_sys),
+                  fontSize = 11.sp,
+                  fontWeight = FontWeight.SemiBold,
+              )
+            }
+            IconButton(onClick = onOpenLanguageSheet, modifier = Modifier.size(30.dp)) {
+              Icon(
+                  imageVector = Icons.Outlined.Language,
+                  contentDescription = stringResource(R.string.lang_sheet_title),
+                  tint = AppColors.TextSecondary,
+                  modifier = Modifier.size(18.dp),
+              )
+            }
+            IconButton(onClick = onCheckUpdates, modifier = Modifier.size(30.dp)) {
+              Icon(
+                  imageVector = Icons.Outlined.SystemUpdate,
+                  contentDescription = stringResource(R.string.update_button_short),
+                  tint = if (hasUpdateAvailable) AppColors.LiveGreen else AppColors.TextSecondary,
+                  modifier = Modifier.size(18.dp),
+              )
+            }
+          }
+
+          Row(
+              horizontalArrangement = Arrangement.spacedBy(4.dp),
+              verticalAlignment = Alignment.CenterVertically,
+          ) {
+            if (!streamState.isBatteryOptimizationIgnored) {
+              OutlinedButton(
+                  onClick = onRequestBatteryExemption,
+                  contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
+                  modifier = Modifier.height(30.dp),
+                  shape = RoundedCornerShape(9.dp),
+                  border = BorderStroke(1.dp, AppColors.WarningAmber.copy(alpha = 0.7f)),
+                  colors =
+                      ButtonDefaults.outlinedButtonColors(contentColor = AppColors.WarningAmber),
               ) {
+                Icon(
+                    imageVector = Icons.Outlined.BatterySaver,
+                    contentDescription = null,
+                    modifier = Modifier.size(14.dp),
+                )
+                Spacer(modifier = Modifier.width(4.dp))
                 Text(
-                    text = streamState.wifiClientCount.coerceAtMost(9).toString(),
-                    color = Color.White,
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.Bold,
+                    text = stringResource(R.string.pocket_battery_banner_cta),
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.SemiBold,
                 )
               }
             }
-          }
-          IconButton(onClick = { showVideoSettings = true }) {
-            Icon(
-                imageVector = Icons.Outlined.Tune,
-                contentDescription = "Calidad y FPS",
-                tint = Color.White,
-            )
-          }
-          IconButton(onClick = onOpenGuide) {
-            Icon(
-                imageVector = Icons.AutoMirrored.Outlined.HelpOutline,
-                contentDescription = "Guía Discord",
-                tint = Color.White,
-            )
-          }
-          IconButton(onClick = onOpenSimulator) {
-            Icon(
-                imageVector = Icons.Outlined.BugReport,
-                contentDescription = "Simulador",
-                tint = AppColors.TextSecondary,
-            )
-          }
-          IconButton(onClick = onDisconnect) {
-            Icon(
-                imageVector = Icons.Outlined.LinkOff,
-                contentDescription = "Desconectar",
-                tint = AppColors.TextSecondary,
-            )
+            IconButton(onClick = onOpenSimulator, modifier = Modifier.size(30.dp)) {
+              Icon(
+                  imageVector = Icons.Outlined.BugReport,
+                  contentDescription = null,
+                  tint = AppColors.TextSecondary,
+                  modifier = Modifier.size(18.dp),
+              )
+            }
           }
         }
       }
 
-      // CENTRO (cuando no hay imagen o hay aviso/pausa)
+      // CENTRO
       Column(
           modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
           horizontalAlignment = Alignment.CenterHorizontally,
@@ -331,7 +430,7 @@ fun StreamScreen(
               border = BorderStroke(1.dp, AppColors.WarningAmber.copy(alpha = 0.6f)),
           ) {
             Text(
-                text = "Transmisión pausada desde las gafas.\nToca la patilla para reanudar.",
+                text = stringResource(R.string.stream_paused_glasses),
                 color = AppColors.WarningAmber,
                 fontSize = 14.sp,
                 textAlign = TextAlign.Center,
@@ -348,45 +447,57 @@ fun StreamScreen(
         }
       }
 
-      // DOCK INFERIOR
+      // DOCK INFERIOR: Twitch directo + Chat al oído + Discord + OBS
       Column(
           modifier = Modifier.fillMaxWidth(),
-          verticalArrangement = Arrangement.spacedBy(12.dp),
+          verticalArrangement = Arrangement.spacedBy(10.dp),
       ) {
-        if (streamState.isStreaming || streamState.hasStream) {
-          // Botón estrella: Modo Limpio para compartir en Discord móvil
-          Button(
-              onClick = onEnterCleanMode,
-              modifier = Modifier.fillMaxWidth().height(54.dp),
-              shape = RoundedCornerShape(16.dp),
-              colors =
-                  ButtonDefaults.buttonColors(
-                      containerColor = AppColors.Blurple,
-                      contentColor = Color.White,
-                  ),
-          ) {
-            Icon(
-                imageVector = Icons.Outlined.Fullscreen,
-                contentDescription = null,
-                modifier = Modifier.size(22.dp),
-            )
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(
-                text = "Modo Limpio Discord",
-                fontSize = 16.sp,
-                fontWeight = FontWeight.SemiBold,
-            )
-          }
+        // Botón principal de Twitch Directo (siempre accesible en 1 toque)
+        Button(
+            onClick = onOpenTwitchSheet,
+            modifier = Modifier.fillMaxWidth().height(54.dp),
+            shape = RoundedCornerShape(16.dp),
+            colors =
+                ButtonDefaults.buttonColors(
+                    containerColor =
+                        if (streamState.isTwitchLive) AppColors.DangerRed else TwitchAccent,
+                    contentColor = Color.White,
+                ),
+        ) {
+          Icon(
+              imageVector = Icons.Rounded.CellTower,
+              contentDescription = null,
+              modifier = Modifier.size(22.dp),
+          )
+          Spacer(modifier = Modifier.width(8.dp))
+          Text(
+              text =
+                  if (streamState.isTwitchLiveOrConnecting) {
+                    stringResource(R.string.stream_twitch_live_button)
+                  } else {
+                    stringResource(R.string.stream_emit_twitch_button)
+                  },
+              fontSize = 16.sp,
+              fontWeight = FontWeight.SemiBold,
+          )
+        }
 
-          // Controles rápidos de vídeo y salida
+        if (streamState.isStreaming || streamState.hasStream) {
           Row(
               modifier = Modifier.fillMaxWidth(),
               horizontalArrangement = Arrangement.spacedBy(8.dp),
           ) {
             DockActionChip(
-                icon = Icons.AutoMirrored.Outlined.OpenInNew,
+                icon = Icons.Outlined.Fullscreen,
                 label = "Discord",
-                onClick = onOpenDiscord,
+                onClick = onEnterCleanMode,
+                modifier = Modifier.weight(1f),
+            )
+            DockActionChip(
+                icon = Icons.Outlined.Headphones,
+                label = stringResource(R.string.dock_chat),
+                active = streamState.isChatConnected && streamState.chatTtsEnabled,
+                onClick = onOpenTwitchSheet,
                 modifier = Modifier.weight(1f),
             )
             DockActionChip(
@@ -397,91 +508,92 @@ fun StreamScreen(
             )
             DockActionChip(
                 icon = Icons.Outlined.Flip,
-                label = "Espejo",
+                label = stringResource(R.string.dock_mirror),
                 active = streamState.isMirrored,
                 onClick = onToggleMirror,
                 modifier = Modifier.weight(1f),
             )
             DockActionChip(
-                icon = if (streamState.fillScreen) Icons.Rounded.AspectRatio else Icons.Rounded.CropFree,
-                label = if (streamState.fillScreen) "Rellenar" else "Ajustar",
+                icon =
+                    if (streamState.fillScreen) Icons.Rounded.AspectRatio
+                    else Icons.Rounded.CropFree,
+                label =
+                    if (streamState.fillScreen) stringResource(R.string.dock_fill)
+                    else stringResource(R.string.dock_fit),
                 active = streamState.fillScreen,
                 onClick = onToggleFillScreen,
                 modifier = Modifier.weight(1f),
             )
             DockActionChip(
                 icon = Icons.Rounded.Stop,
-                label = "Parar",
+                label = stringResource(R.string.dock_stop),
                 tint = AppColors.DangerRed,
                 onClick = onStopStream,
                 modifier = Modifier.weight(1f),
             )
           }
         } else {
-          // Botón principal para arrancar transmisión en 1 toque
-          Button(
-              onClick = onStartBroadcast,
-              enabled = !streamState.isBusy,
-              modifier = Modifier.fillMaxWidth().height(56.dp),
-              shape = RoundedCornerShape(16.dp),
-              colors =
-                  ButtonDefaults.buttonColors(
-                      containerColor = AppColors.LiveGreen,
-                      contentColor = Color.White,
-                      disabledContainerColor = AppColors.Card,
-                      disabledContentColor = AppColors.TextSecondary,
-                  ),
-          ) {
-            if (streamState.isBusy) {
-              CircularProgressIndicator(
-                  color = Color.White,
-                  strokeWidth = 2.5.dp,
-                  modifier = Modifier.size(22.dp),
-              )
-              Spacer(modifier = Modifier.width(12.dp))
-              val label =
-                  when (streamState.sessionState) {
-                    DeviceSessionState.STARTING ->
-                        if (streamState.connectionAttempt > 1) {
-                          stringResource(
-                              R.string.session_retrying,
-                              streamState.connectionAttempt,
-                              StreamViewModel.MAX_CONNECTION_ATTEMPTS,
-                          )
-                        } else {
-                          stringResource(R.string.session_connecting)
-                        }
-                    DeviceSessionState.STOPPING -> "Desconectando..."
-                    else -> "Abriendo cámara..."
-                  }
-              Text(text = label, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-            } else {
-              Icon(
-                  imageVector = Icons.Rounded.PlayArrow,
-                  contentDescription = null,
-                  modifier = Modifier.size(24.dp),
-              )
-              Spacer(modifier = Modifier.width(8.dp))
-              Text(
-                  text = "Iniciar transmisión",
-                  fontSize = 16.sp,
-                  fontWeight = FontWeight.SemiBold,
-              )
-            }
-          }
-
           Row(
               modifier = Modifier.fillMaxWidth(),
-              horizontalArrangement = Arrangement.spacedBy(10.dp),
+              horizontalArrangement = Arrangement.spacedBy(8.dp),
           ) {
+            Button(
+                onClick = onStartBroadcast,
+                enabled = !streamState.isBusy,
+                modifier = Modifier.weight(1.25f).height(48.dp),
+                shape = RoundedCornerShape(14.dp),
+                colors =
+                    ButtonDefaults.buttonColors(
+                        containerColor = AppColors.LiveGreen,
+                        contentColor = Color.White,
+                        disabledContainerColor = AppColors.Card,
+                        disabledContentColor = AppColors.TextSecondary,
+                    ),
+            ) {
+              if (streamState.isBusy) {
+                CircularProgressIndicator(
+                    color = Color.White,
+                    strokeWidth = 2.dp,
+                    modifier = Modifier.size(18.dp),
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                val label =
+                    when (streamState.sessionState) {
+                      DeviceSessionState.STARTING ->
+                          if (streamState.connectionAttempt > 1) {
+                            stringResource(
+                                R.string.session_retrying,
+                                streamState.connectionAttempt,
+                                StreamViewModel.MAX_CONNECTION_ATTEMPTS,
+                            )
+                          } else {
+                            stringResource(R.string.session_connecting)
+                          }
+                      else -> stringResource(R.string.session_connecting)
+                    }
+                Text(text = label, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+              } else {
+                Icon(Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(20.dp))
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(
+                    text = stringResource(R.string.stream_start_button),
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+              }
+            }
+
             OutlinedButton(
                 onClick = onOpenWifiSheet,
-                modifier = Modifier.weight(1f).height(46.dp),
-                shape = RoundedCornerShape(13.dp),
+                modifier = Modifier.weight(0.9f).height(48.dp),
+                shape = RoundedCornerShape(14.dp),
                 border =
                     BorderStroke(
                         1.dp,
-                        if (streamState.isWifiServerEnabled) AppColors.LiveGreen else AppColors.CardStroke,
+                        if (streamState.isWifiServerEnabled) AppColors.LiveGreen
+                        else AppColors.CardStroke,
                     ),
                 colors =
                     ButtonDefaults.outlinedButtonColors(
@@ -490,41 +602,32 @@ fun StreamScreen(
                             else AppColors.TextPrimary,
                     ),
             ) {
-              Icon(Icons.Outlined.Wifi, contentDescription = null, modifier = Modifier.size(18.dp))
-              Spacer(modifier = Modifier.width(6.dp))
-              Text(
-                  text = if (streamState.isWifiServerEnabled) "OBS activo" else "Wi-Fi OBS",
-                  fontSize = 14.sp,
-                  maxLines = 1,
-              )
+              Icon(Icons.Outlined.Wifi, contentDescription = null, modifier = Modifier.size(17.dp))
+              Spacer(modifier = Modifier.width(5.dp))
+              Text(text = "OBS", fontSize = 13.sp, maxLines = 1)
             }
-            if (streamState.hasSession) {
-              val isConnecting = streamState.sessionState == DeviceSessionState.STARTING
-              OutlinedButton(
-                  onClick = onEndSession,
-                  enabled = !streamState.isBusy || isConnecting,
-                  modifier = Modifier.weight(1f).height(46.dp),
-                  shape = RoundedCornerShape(13.dp),
-                  border = BorderStroke(1.dp, AppColors.CardStroke),
-                  colors = ButtonDefaults.outlinedButtonColors(contentColor = AppColors.TextSecondary),
-              ) {
+
+            OutlinedButton(
+                onClick = if (streamState.hasSession) onEndSession else onOpenGuide,
+                modifier = Modifier.weight(0.9f).height(48.dp),
+                shape = RoundedCornerShape(14.dp),
+                border = BorderStroke(1.dp, AppColors.CardStroke),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = AppColors.TextPrimary),
+            ) {
+              if (!streamState.hasSession) {
+                Icon(
+                    Icons.AutoMirrored.Outlined.OpenInNew,
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp),
+                )
+                Spacer(modifier = Modifier.width(4.dp))
+                Text(text = "Discord", fontSize = 13.sp, maxLines = 1)
+              } else {
                 Text(
-                    text = if (isConnecting) "Cancelar" else "Cerrar sesión",
-                    fontSize = 14.sp,
+                    text = stringResource(R.string.common_cancel),
+                    fontSize = 13.sp,
                     maxLines = 1,
                 )
-              }
-            } else {
-              OutlinedButton(
-                  onClick = onOpenDiscord,
-                  modifier = Modifier.weight(1f).height(46.dp),
-                  shape = RoundedCornerShape(13.dp),
-                  border = BorderStroke(1.dp, AppColors.CardStroke),
-                  colors = ButtonDefaults.outlinedButtonColors(contentColor = AppColors.TextPrimary),
-              ) {
-                Icon(Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(modifier = Modifier.width(6.dp))
-                Text(text = "Abrir Discord", fontSize = 14.sp, maxLines = 1)
               }
             }
           }
@@ -533,17 +636,16 @@ fun StreamScreen(
     }
   }
 
-  // Diálogo antes de saltar a Meta AI para pedir permiso de cámara
   if (streamState.showCameraPermissionDialog) {
     AlertDialog(
         onDismissRequest = onCancelCameraPermission,
         containerColor = AppColors.Surface,
         title = {
-          Text("Permiso de cámara en Meta AI", color = AppColors.TextPrimary, fontWeight = FontWeight.Bold)
+          Text("Meta AI", color = AppColors.TextPrimary, fontWeight = FontWeight.Bold)
         },
         text = {
           Text(
-              "Para transmitir el vídeo de tus Ray-Ban Meta Gen 3 necesitamos abrir la app Meta AI y que aceptes el permiso de cámara.",
+              stringResource(R.string.error_camera_permission_denied),
               color = AppColors.TextSecondary,
               fontSize = 14.sp,
           )
@@ -553,18 +655,17 @@ fun StreamScreen(
               onClick = onConfirmCameraPermission,
               colors = ButtonDefaults.buttonColors(containerColor = AppColors.Blurple),
           ) {
-            Text("Abrir Meta AI")
+            Text("Meta AI")
           }
         },
         dismissButton = {
           TextButton(onClick = onCancelCameraPermission) {
-            Text("Cancelar", color = AppColors.TextSecondary)
+            Text(stringResource(R.string.common_cancel), color = AppColors.TextSecondary)
           }
         },
     )
   }
 
-  // Hoja de ajustes de vídeo (calidad + FPS)
   if (showVideoSettings) {
     ModalBottomSheet(
         onDismissRequest = { showVideoSettings = false },
@@ -576,38 +677,25 @@ fun StreamScreen(
           verticalArrangement = Arrangement.spacedBy(16.dp),
       ) {
         Text(
-            text = "Calidad y fotogramas",
+            text = "Video & FPS",
             color = AppColors.TextPrimary,
             fontSize = 19.sp,
             fontWeight = FontWeight.Bold,
         )
-        Text(
-            text = "El vídeo viaja por Bluetooth desde las gafas al móvil. Si notas cortes, baja a Media o 15 FPS.",
-            color = AppColors.TextSecondary,
-            fontSize = 13.sp,
-        )
-
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-          Text("Resolución", color = AppColors.TextPrimary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-          Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            QualityChip("Baja 360p", streamState.selectedQuality == VideoQuality.LOW) {
-              onSelectQuality(VideoQuality.LOW)
-            }
-            QualityChip("Media 504p", streamState.selectedQuality == VideoQuality.MEDIUM) {
-              onSelectQuality(VideoQuality.MEDIUM)
-            }
-            QualityChip("Alta 720p", streamState.selectedQuality == VideoQuality.HIGH) {
-              onSelectQuality(VideoQuality.HIGH)
-            }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+          QualityChip("360p", streamState.selectedQuality == VideoQuality.LOW) {
+            onSelectQuality(VideoQuality.LOW)
+          }
+          QualityChip("504p", streamState.selectedQuality == VideoQuality.MEDIUM) {
+            onSelectQuality(VideoQuality.MEDIUM)
+          }
+          QualityChip("720p", streamState.selectedQuality == VideoQuality.HIGH) {
+            onSelectQuality(VideoQuality.HIGH)
           }
         }
-
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-          Text("Fotogramas por segundo (FPS)", color = AppColors.TextPrimary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-          Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            for (fps in listOf(15, 24, 30)) {
-              QualityChip("$fps FPS", streamState.selectedFps == fps) { onSelectFps(fps) }
-            }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+          for (fps in listOf(15, 24, 30)) {
+            QualityChip("$fps FPS", streamState.selectedFps == fps) { onSelectFps(fps) }
           }
         }
       }
@@ -642,6 +730,8 @@ private fun QualityChip(label: String, selected: Boolean, onClick: () -> Unit) {
 private fun StatusPill(deviceName: String?, streamState: StreamUiState) {
   val dotColor =
       when {
+        streamState.isTwitchLive -> TwitchAccent
+        streamState.isAutoReconnecting -> AppColors.WarningAmber
         streamState.isStreaming -> AppColors.DangerRed
         streamState.isStreamPaused -> AppColors.WarningAmber
         streamState.isSessionActive -> AppColors.LiveGreen
@@ -649,13 +739,20 @@ private fun StatusPill(deviceName: String?, streamState: StreamUiState) {
       }
   val text =
       when {
+        streamState.isAutoReconnecting ->
+            stringResource(
+                R.string.session_auto_reconnecting,
+                streamState.autoReconnectAttempt.coerceAtLeast(1),
+            )
+        streamState.isTwitchLive -> stringResource(R.string.status_twitch_badge)
         streamState.isStreaming && streamState.videoWidth > 0 ->
-            "EN VIVO · ${streamState.videoWidth}×${streamState.videoHeight} · ${streamState.measuredFps} FPS"
-        streamState.isStreaming -> "EN VIVO"
-        streamState.isStreamPaused -> "PAUSADO"
-        streamState.isSessionActive -> deviceName ?: "Gafas conectadas"
-        streamState.isBusy -> "Conectando..."
-        else -> deviceName ?: "Listo"
+            "${stringResource(R.string.status_live_badge)} · ${streamState.videoWidth}×${streamState.videoHeight} · ${streamState.measuredFps} FPS"
+        streamState.isStreaming -> stringResource(R.string.status_live_badge)
+        streamState.isStreamPaused -> stringResource(R.string.status_paused_badge)
+        streamState.isSessionActive ->
+            deviceName ?: stringResource(R.string.status_glasses_connected)
+        streamState.isBusy -> stringResource(R.string.session_connecting)
+        else -> deviceName ?: stringResource(R.string.status_ready)
       }
 
   Surface(
@@ -699,7 +796,7 @@ private fun CenterEmptyState(
                 .background(AppColors.Surface.copy(alpha = 0.9f)),
         contentAlignment = Alignment.Center,
     ) {
-      if (streamState.isBusy) {
+      if (streamState.isBusy || streamState.isAutoReconnecting) {
         CircularProgressIndicator(
             color = AppColors.Blurple,
             strokeWidth = 3.dp,
@@ -718,9 +815,14 @@ private fun CenterEmptyState(
     Text(
         text =
             when {
-              streamState.isBusy -> "Estableciendo conexión con las gafas..."
-              hasActiveDevice -> deviceName ?: "Ray-Ban Meta listas"
-              else -> "Esperando tus Ray-Ban Meta"
+              streamState.isAutoReconnecting ->
+                  stringResource(
+                      R.string.session_auto_reconnecting,
+                      streamState.autoReconnectAttempt.coerceAtLeast(1),
+                  )
+              streamState.isBusy -> stringResource(R.string.session_connecting)
+              hasActiveDevice -> deviceName ?: stringResource(R.string.stream_empty_ready_title)
+              else -> stringResource(R.string.stream_empty_waiting_title)
             },
         color = AppColors.TextPrimary,
         fontSize = 18.sp,
@@ -729,12 +831,8 @@ private fun CenterEmptyState(
     )
     Text(
         text =
-            when {
-              hasActiveDevice ->
-                  "Pulsa 'Iniciar transmisión' para ver el vídeo en directo y activar el Modo Limpio para Discord o el servidor Wi-Fi para OBS."
-              else ->
-                  "Enciende y ponte tus gafas cerca del móvil. También puedes probar el flujo ahora mismo con el simulador."
-            },
+            if (hasActiveDevice) stringResource(R.string.stream_empty_ready_sub)
+            else stringResource(R.string.stream_empty_waiting_sub),
         color = AppColors.TextSecondary,
         fontSize = 14.sp,
         textAlign = TextAlign.Center,
@@ -743,7 +841,11 @@ private fun CenterEmptyState(
 
     if (!hasActiveDevice && !streamState.isBusy) {
       TextButton(onClick = onOpenSimulator) {
-        Text("Abrir simulador sin gafas", color = AppColors.Blurple, fontSize = 14.sp)
+        Text(
+            stringResource(R.string.home_simulator_button),
+            color = AppColors.Blurple,
+            fontSize = 14.sp,
+        )
       }
     }
   }
@@ -774,20 +876,20 @@ private fun DockActionChip(
                   indication = null,
                   onClick = onClick,
               )
-              .padding(vertical = 10.dp, horizontal = 4.dp),
+              .padding(vertical = 9.dp, horizontal = 3.dp),
       horizontalAlignment = Alignment.CenterHorizontally,
-      verticalArrangement = Arrangement.spacedBy(4.dp),
+      verticalArrangement = Arrangement.spacedBy(3.dp),
   ) {
     Icon(
         imageVector = icon,
         contentDescription = label,
         tint = tint,
-        modifier = Modifier.size(20.dp),
+        modifier = Modifier.size(19.dp),
     )
     Text(
         text = label,
         color = tint,
-        fontSize = 11.sp,
+        fontSize = 10.sp,
         fontWeight = FontWeight.Medium,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
@@ -818,21 +920,19 @@ private fun UpdateWarningBanner(
       )
       Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(
-            text = "Actualización necesaria",
-            color = AppColors.WarningAmber,
-            fontSize = 14.sp,
-            fontWeight = FontWeight.Bold,
-        )
-        Text(
             text =
-                if (isDatApp) "Actualiza el software de compatibilidad en tus gafas desde Meta AI."
-                else "Hay una actualización de firmware disponible para tus Ray-Ban Meta.",
+                if (isDatApp) stringResource(R.string.error_glasses_app_update_required)
+                else stringResource(R.string.error_app_outdated),
             color = AppColors.TextPrimary,
             fontSize = 12.sp,
         )
       }
       TextButton(onClick = onUpdateClick) {
-        Text("Abrir", color = AppColors.WarningAmber, fontWeight = FontWeight.Bold)
+        Text(
+            stringResource(R.string.update_button_short),
+            color = AppColors.WarningAmber,
+            fontWeight = FontWeight.Bold,
+        )
       }
     }
   }

@@ -109,6 +109,89 @@ object VideoFrameConverter {
   }
 
   /**
+   * Convierte un frame planar I420 (`YYYY..UU..VV..`) en semi-planar NV12 (`YYYY..UVUV..`) para
+   * codificadores H.264 hardware que solicitan `COLOR_FormatYUV420SemiPlanar`.
+   */
+  fun i420ToNv12(i420: ByteArray, width: Int, height: Int, outNv12: ByteArray) {
+    val frameSize = width * height
+    val qFrameSize = (width / 2) * (height / 2)
+    require(i420.size >= frameSize + qFrameSize * 2) {
+      "Buffer I420 demasiado pequeño: ${i420.size} bytes para ${width}x${height}"
+    }
+    require(outNv12.size >= frameSize + qFrameSize * 2) {
+      "Buffer NV12 demasiado pequeño: ${outNv12.size} bytes para ${width}x${height}"
+    }
+
+    System.arraycopy(i420, 0, outNv12, 0, frameSize)
+    val uStart = frameSize
+    val vStart = frameSize + qFrameSize
+    var dst = frameSize
+    for (i in 0 until qFrameSize) {
+      outNv12[dst++] = i420[uStart + i]
+      outNv12[dst++] = i420[vStart + i]
+    }
+  }
+
+  data class I420Frame(val data: ByteArray, val width: Int, val height: Int)
+
+  /**
+   * Rota un frame I420 (0°, 90°, 180°, 270°) y garantiza dimensiones pares exigidas por H.264.
+   */
+  fun transformI420ForEncoder(
+      src: ByteArray,
+      srcWidth: Int,
+      srcHeight: Int,
+      rotationDegrees: Int,
+      mirrored: Boolean = false,
+  ): I420Frame {
+    val evenW = srcWidth and 1.inv()
+    val evenH = srcHeight and 1.inv()
+    if (evenW <= 0 || evenH <= 0) return I420Frame(src, srcWidth, srcHeight)
+
+    val normRot = ((rotationDegrees % 360) + 360) % 360
+    if (normRot == 0 && !mirrored && evenW == srcWidth && evenH == srcHeight) {
+      return I420Frame(src, srcWidth, srcHeight)
+    }
+
+    val dstW = if (normRot == 90 || normRot == 270) evenH else evenW
+    val dstH = if (normRot == 90 || normRot == 270) evenW else evenH
+    val outSize = dstW * dstH + (dstW / 2) * (dstH / 2) * 2
+    val dst = ByteArray(outSize)
+
+    val srcYSize = srcWidth * srcHeight
+    val srcChromaW = srcWidth / 2
+    val srcQSize = srcChromaW * (srcHeight / 2)
+    val dstYSize = dstW * dstH
+    val dstChromaW = dstW / 2
+    val dstQSize = dstChromaW * (dstH / 2)
+
+    for (dy in 0 until dstH) {
+      for (dx in 0 until dstW) {
+        val mx = if (mirrored) (dstW - 1 - dx) else dx
+        val (sx, sy) =
+            when (normRot) {
+              90 -> dy to (evenH - 1 - mx)
+              180 -> (evenW - 1 - mx) to (evenH - 1 - dy)
+              270 -> (evenW - 1 - dy) to mx
+              else -> mx to dy
+            }
+        dst[dy * dstW + dx] = src[sy * srcWidth + sx]
+        if ((dx and 1) == 0 && (dy and 1) == 0) {
+          val scx = sx shr 1
+          val scy = sy shr 1
+          val dcx = dx shr 1
+          val dcy = dy shr 1
+          val sIdx = scy * srcChromaW + scx
+          val dIdx = dcy * dstChromaW + dcx
+          dst[dstYSize + dIdx] = src[srcYSize + sIdx]
+          dst[dstYSize + dstQSize + dIdx] = src[srcYSize + srcQSize + sIdx]
+        }
+      }
+    }
+    return I420Frame(dst, dstW, dstH)
+  }
+
+  /**
    * Comprime un buffer NV21 a JPEG usando [YuvImage] de Android.
    */
   fun nv21ToJpeg(

@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">BlinkLive</string>
+    <string name="notification_channel_name">Diffusion BlinkLive</string>
+    <string name="notification_channel_description">Maintient votre diffusion en direct active écran éteint dans votre poche.</string>
+    <string name="notification_title">BlinkLive en cours d’exécution en arrière-plan</string>
+    <string name="notification_body">Lunettes connectées. Vous pouvez verrouiller l’écran et ranger votre téléphone dans votre poche.</string>
+    <string name="notification_body_twitch_live">Diffusion en direct sur Twitch (mode poche écran éteint actif).</string>
+    <string name="notification_body_reconnecting">Reconnexion automatique de la diffusion…</string>
+    <string name="notification_action_stop">Arrêter</string>
+    <string name="error_permissions_required">Veuillez autoriser l’accès Bluetooth pour vous connecter à vos lunettes.</string>
+    <string name="error_camera_permission_denied">Autorisation de la caméra refusée dans Meta AI. Veuillez l’accepter pour diffuser.</string>
+    <string name="error_device_update_required">Vos lunettes %1$s nécessitent une mise à jour dans Meta AI.</string>
+    <string name="error_no_glasses">Lunettes introuvables. Dépliez-les, portez-les et vérifiez qu’elles apparaissent comme connectées dans Meta AI.</string>
+    <string name="error_glasses_not_worn">Mettez vos lunettes et réessayez.</string>
+    <string name="error_glasses_folded">Vos lunettes sont repliées. Dépliez-les et portez-les pour continuer.</string>
+    <string name="error_glasses_lost">Connexion aux lunettes perdue. Reconnexion ou réessayez.</string>
+    <string name="error_glasses_no_response">Les lunettes ne répondent pas. Portez-les, vérifiez la connexion Meta AI et réessayez.</string>
+    <string name="error_meta_ai_not_connected">Meta AI n’est pas connecté à vos lunettes. Ouvrez Meta AI jusqu’à la connexion et réessayez.</string>
+    <string name="error_meta_ai_missing">L’application Meta AI est manquante. Installez-la depuis Google Play et associez vos lunettes.</string>
+    <string name="error_glasses_hot">Vos lunettes sont trop chaudes. Laissez-les refroidir et essayez une qualité vidéo inférieure.</string>
+    <string name="error_glasses_battery">Batterie des lunettes faible. Chargez-les dans l’étui et réessayez.</string>
+    <string name="error_glasses_app_update_required">Vos lunettes nécessitent une mise à jour logicielle dans Meta AI avant de diffuser.</string>
+    <string name="error_app_outdated">Cette version de l’application est obsolète pour vos lunettes. Veuillez mettre à jour BlinkLive.</string>
+    <string name="error_not_registered">Pas encore connecté à Meta AI. Appuyez d’abord sur « Connecter avec Meta AI ».</string>
+    <string name="error_video_interrupted">Le flux vidéo des lunettes a été interrompu. Reconnexion automatique…</string>
+    <string name="error_permission_in_progress">Une demande d’autorisation est en attente dans Meta AI. Répondez-y et revenez ici.</string>
+    <string name="error_permission_timeout">Délai d’attente dépassé pour Meta AI. Réessayez et acceptez l’autorisation de la caméra.</string>
+    <string name="error_registration_rejected">Meta AI a refusé la connexion à vos lunettes.</string>
+    <string name="registration_help_link">Problème de connexion avec Meta AI ?</string>
+    <string name="registration_help_title">Si Meta AI refuse de se connecter</string>
+    <string name="registration_help_body">Vérifiez ces étapes dans l’ordre :
+
+1. Vérifiez votre identité sur le portail Meta Wearables Developer (Team → Verification).
+
+2. Liez votre compte Meta AI sous Team → Members → Connect.
+
+3. Dans Meta AI, ouvrez Settings → App Info, appuyez 5 fois sur le numéro de version et activez le mode développeur.
+
+4. Mettez à jour Meta AI et le micrologiciel de vos lunettes.
+
+Fermez ensuite les deux applications et reconnectez-vous.</string>
+    <string name="registration_help_dismiss">Compris</string>
+    <string name="session_connecting">Connexion aux lunettes…</string>
+    <string name="session_retrying">Nouvelle tentative de connexion (%1$d sur %2$d)…</string>
+    <string name="session_auto_reconnecting">Reconnexion automatique (tentative %1$d)…</string>
+    <string name="status_live_badge">EN DIRECT</string>
+    <string name="status_twitch_badge">TWITCH LIVE</string>
+    <string name="status_paused_badge">EN PAUSE</string>
+    <string name="status_glasses_connected">Lunettes connectées</string>
+    <string name="status_ready">Prêt</string>
+    <string name="home_subtitle">Diffusez la vidéo à la première personne de vos lunettes directement sur Twitch sans PC (avec audio et chat dans l’oreille), Discord mobile et OBS via Wi-Fi.</string>
+    <string name="home_prep_title">Check-list rapide de premier démarrage</string>
+    <string name="home_step1_title">1. Lunettes jumelées dans Meta AI</string>
+    <string name="home_step1_sub">Allumez vos lunettes Ray-Ban Meta et vérifiez qu’elles apparaissent actives dans Meta AI.</string>
+    <string name="home_step2_title">2. Mode développeur activé</string>
+    <string name="home_step2_sub">Dans Meta AI → Settings → App Info → appuyez 5 fois sur le numéro de version.</string>
+    <string name="home_step3_title">3. Mode poche &amp; Twitch direct</string>
+    <string name="home_step3_sub">Appuyez sur Go Live, écoutez le chat Twitch dans vos lunettes et éteignez votre écran en toute tranquillité.</string>
+    <string name="home_connect_button">Connecter avec Meta AI</string>
+    <string name="home_connecting_meta">En attente de Meta AI…</string>
+    <string name="home_bt_hint">Accordez les autorisations Bluetooth lorsque Android le demande pour activer la connexion.</string>
+    <string name="home_guide_button">Guide étape par étape</string>
+    <string name="home_simulator_button">Essayer avec le simulateur (sans lunettes)</string>
+    <string name="pocket_battery_banner_title">Activer le mode poche ininterrompu</string>
+    <string name="pocket_battery_banner_body">Autorisez BlinkLive à continuer à diffuser écran éteint pour empêcher Android de le mettre en veille.</string>
+    <string name="pocket_battery_banner_cta">Autoriser</string>
+    <string name="pocket_ready_chip">Poche prête</string>
+    <string name="stream_start_button">Démarrer l’aperçu des lunettes</string>
+    <string name="stream_emit_twitch_button">Passer en direct sur Twitch</string>
+    <string name="stream_twitch_live_button">Twitch Live actif</string>
+    <string name="stream_clean_discord_button">Mode épuré Discord</string>
+    <string name="stream_clean_hint">Appuyez sur l’écran pour afficher les commandes</string>
+    <string name="stream_blackout_title">Mode poche / Écran noir actif</string>
+    <string name="stream_blackout_hint">Verrouillez votre téléphone ou appuyez deux fois pour revenir</string>
+    <string name="stream_paused_glasses">Flux mis en pause par les lunettes.
+Appuyez sur la branche pour reprendre.</string>
+    <string name="stream_empty_ready_title">Vos lunettes sont prêtes</string>
+    <string name="stream_empty_waiting_title">En attente de vos Ray-Ban Meta</string>
+    <string name="stream_empty_ready_sub">Appuyez sur « Passer en direct sur Twitch » pour diffuser directement avec le son, ou « Démarrer l’aperçu des lunettes » pour Discord et OBS.</string>
+    <string name="stream_empty_waiting_sub">Dépliez et portez vos lunettes près de votre téléphone, ou testez dès maintenant avec le simulateur.</string>
+    <string name="dock_stop">Arrêter</string>
+    <string name="dock_mirror">Miroir</string>
+    <string name="dock_fill">Remplir</string>
+    <string name="dock_fit">Ajuster</string>
+    <string name="dock_chat">Chat vocal</string>
+    <string name="twitch_sheet_title">Twitch direct et chat vocal</string>
+    <string name="twitch_sheet_subtitle">Diffusez en direct depuis votre téléphone sans PC, avec audio complet et chat Twitch lu dans vos lunettes.</string>
+    <string name="twitch_channel_label">Votre chaîne Twitch</string>
+    <string name="twitch_channel_placeholder">ex. votre_chaine</string>
+    <string name="twitch_key_label">Clé de flux Twitch</string>
+    <string name="twitch_key_placeholder">live_123456789_…</string>
+    <string name="twitch_key_saved_hint">Clé de flux stockée de manière chiffrée sur cet appareil.</string>
+    <string name="twitch_advanced_rtmp">Serveur RTMP (par défaut Twitch ou personnalisé)</string>
+    <string name="twitch_save_button">Enregistrer les paramètres</string>
+    <string name="twitch_clear_key">Effacer la clé</string>
+    <string name="twitch_go_live_cta">Passer en direct sur Twitch maintenant</string>
+    <string name="twitch_stop_live_cta">Terminer la diffusion Twitch</string>
+    <string name="twitch_mic_active_bt">Audio en direct (micro Bluetooth des lunettes)</string>
+    <string name="twitch_mic_active_phone">Audio en direct (micro du téléphone)</string>
+    <string name="twitch_mic_muted">Microphone en sourdine</string>
+    <string name="twitch_mute_toggle">Couper</string>
+    <string name="twitch_unmute_toggle">Réactiver le micro</string>
+    <string name="twitch_error_missing_key">Veuillez d’abord enregistrer votre clé de flux Twitch.</string>
+    <string name="chat_tts_section_title">Chat Twitch dans votre oreille (TTS)</string>
+    <string name="chat_tts_section_sub">Lit à haute voix les messages du chat entrant via les haut-parleurs de vos lunettes pendant que votre téléphone reste dans votre poche.</string>
+    <string name="chat_connect_button">Connecter le chat</string>
+    <string name="chat_disconnect_button">Déconnecter le chat</string>
+    <string name="chat_test_voice_button">Tester la voix</string>
+    <string name="chat_test_voice_phrase">BlinkLive prêt. Vous entendrez votre chat Twitch à travers vos lunettes.</string>
+    <string name="chat_status_connected">Chat connecté à #%1$s</string>
+    <string name="chat_status_reconnecting">Reconnexion au chat…</string>
+    <string name="chat_empty_messages">Aucun nouveau message de chat pour le moment.</string>
+    <string name="onboarding_title">Bienvenue sur BlinkLive</string>
+    <string name="onboarding_subtitle">Préparez-vous en 3 étapes simples pour diffuser depuis vos lunettes connectées sans effort.</string>
+    <string name="onboarding_step1_title">1. Connecter avec Meta AI</string>
+    <string name="onboarding_step1_body">Activez le mode développeur dans Meta AI (appuyez 5 fois sur la version de l’application) et appuyez sur « Connecter avec Meta AI ».</string>
+    <string name="onboarding_step2_title">2. Écran éteint dans votre poche</string>
+    <string name="onboarding_step2_body">Désactivez les restrictions de batterie en un clic pour pouvoir verrouiller votre téléphone dans votre poche avec reconnexion automatique.</string>
+    <string name="onboarding_step2_done">Optimisation de la batterie déjà désactivée</string>
+    <string name="onboarding_step3_title">3. Twitch direct &amp; chat dans l’oreille</string>
+    <string name="onboarding_step3_body">Entrez votre chaîne Twitch et votre clé de flux une seule fois, appuyez sur « Go Live » et écoutez les spectateurs directement dans vos lunettes.</string>
+    <string name="onboarding_finish_cta">Commencer à utiliser BlinkLive</string>
+    <string name="update_button_short">Mettre à jour</string>
+    <string name="update_dialog_title">Mise à jour BlinkLive</string>
+    <string name="update_checking">Vérification des mises à jour…</string>
+    <string name="update_up_to_date">Vous disposez déjà de la dernière version (%1$s).</string>
+    <string name="update_available_body">La version %1$s est disponible. Voulez-vous la télécharger et l’installer dès maintenant en un clic ?</string>
+    <string name="update_downloading">Téléchargement de la mise à jour (%1$d%%)…</string>
+    <string name="update_install_cta">Mettre à jour maintenant</string>
+    <string name="update_later_cta">Plus tard</string>
+    <string name="lang_toggle_en_sys">EN ↔ Système</string>
+    <string name="lang_sheet_title">Langue de l’application</string>
+    <string name="lang_system_default">Automatique (langue du système)</string>
+    <string name="common_cancel">Annuler</string>
+    <string name="common_close">Fermer</string>
+</resources>

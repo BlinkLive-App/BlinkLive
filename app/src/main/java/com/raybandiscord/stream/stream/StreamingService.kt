@@ -1,5 +1,6 @@
 package com.raybandiscord.stream.stream
 
+import android.Manifest
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -7,44 +8,78 @@ import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
+import android.net.wifi.WifiManager
 import android.os.Binder
+import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import com.raybandiscord.stream.MainActivity
 import com.raybandiscord.stream.R
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 
+/**
+ * Servicio en primer plano blindado para emisión con pantalla apagada y móvil en el bolsillo:
+ * - Mantiene y renueva automáticamente `PARTIAL_WAKE_LOCK` para sesiones de varias horas.
+ * - Mantiene `WifiLock` de baja latencia mientras esté activa la emisión.
+ * - Declara `connectedDevice` (y `microphone` cuando se emite audio a Twitch con permiso concedido).
+ * - Incluye botón «Detener» directamente en la notificación de la pantalla de bloqueo.
+ */
 class StreamingService : Service() {
 
   companion object {
     private const val TAG = "StreamingService"
     private const val CHANNEL_ID = "rayban_discord_stream_channel"
     private const val NOTIFICATION_ID = 1001
-    private const val WAKELOCK_TAG = "RayBanDiscord::StreamingWakeLock"
-    private const val WAKELOCK_TIMEOUT_MS = 2L * 60L * 60L * 1000L // 2 horas máx. por seguridad
-    private const val ACTION_STOP = "com.raybandiscord.stream.ACTION_STOP_SERVICE"
+    private const val WAKELOCK_TAG = "BlinkLive::StreamingWakeLock"
+    private const val WIFILOCK_TAG = "BlinkLive::StreamingWifiLock"
+    private const val WAKELOCK_SLICE_MS = 90L * 60L * 1000L // 90 min renovados cada 60 min
+    private const val WAKELOCK_RENEW_INTERVAL_MS = 60L * 60L * 1000L
 
-    fun start(context: Context) {
+    private const val ACTION_START_OR_UPDATE = "com.raybandiscord.stream.ACTION_START_OR_UPDATE"
+    private const val ACTION_STOP_INTERNAL = "com.raybandiscord.stream.ACTION_STOP_SERVICE"
+    const val ACTION_USER_STOP_ALL = "com.raybandiscord.stream.ACTION_USER_STOP_ALL"
+
+    private const val EXTRA_NEEDS_MIC = "extra_needs_mic"
+    private const val EXTRA_STATUS_TEXT = "extra_status_text"
+
+    @Volatile var onUserStopRequested: (() -> Unit)? = null
+
+    fun startOrUpdate(context: Context, needsMicrophone: Boolean = false, statusText: String? = null) {
       val intent =
-          Intent(context, StreamingService::class.java).apply { `package` = context.packageName }
+          Intent(context, StreamingService::class.java).apply {
+            `package` = context.packageName
+            action = ACTION_START_OR_UPDATE
+            putExtra(EXTRA_NEEDS_MIC, needsMicrophone)
+            if (statusText != null) putExtra(EXTRA_STATUS_TEXT, statusText)
+          }
       context.startForegroundService(intent)
     }
 
     fun stop(context: Context) {
-      // Pasamos por onStartCommand con ACTION_STOP para garantizar que startForeground() se
-      // ejecute siempre antes de stopSelf(), evitando ForegroundServiceDidNotStartInTimeException.
       val intent =
           Intent(context, StreamingService::class.java).apply {
             `package` = context.packageName
-            action = ACTION_STOP
+            action = ACTION_STOP_INTERNAL
           }
       context.startForegroundService(intent)
     }
   }
 
+  private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
   private var wakeLock: PowerManager.WakeLock? = null
+  private var wifiLock: WifiManager.WifiLock? = null
+  private var renewJob: Job? = null
   private val binder = LocalBinder()
 
   inner class LocalBinder : Binder() {
@@ -59,32 +94,59 @@ class StreamingService : Service() {
   }
 
   override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+    val action = intent?.action
+    val requestedMic = intent?.getBooleanExtra(EXTRA_NEEDS_MIC, false) == true
+    val statusText = intent?.getStringExtra(EXTRA_STATUS_TEXT)
+
+    val fgType = resolveForegroundServiceType(requestedMic)
     try {
       startForeground(
           NOTIFICATION_ID,
-          createNotification(),
-          ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE,
+          createNotification(statusText),
+          fgType,
       )
     } catch (e: Exception) {
-      Log.e(TAG, "No se pudo iniciar el servicio en primer plano", e)
+      Log.e(TAG, "No se pudo iniciar o actualizar el servicio en primer plano", e)
       stopSelf()
       return START_NOT_STICKY
     }
 
-    if (intent?.action == ACTION_STOP) {
-      releaseWakeLock()
+    if (action == ACTION_USER_STOP_ALL) {
+      onUserStopRequested?.invoke()
+      releaseLocks()
       stopForeground(STOP_FOREGROUND_REMOVE)
       stopSelf()
       return START_NOT_STICKY
     }
 
-    acquireWakeLock()
+    if (action == ACTION_STOP_INTERNAL) {
+      releaseLocks()
+      stopForeground(STOP_FOREGROUND_REMOVE)
+      stopSelf()
+      return START_NOT_STICKY
+    }
+
+    acquireAndMaintainLocks()
     return START_STICKY
   }
 
   override fun onDestroy() {
-    releaseWakeLock()
+    releaseLocks()
+    serviceScope.cancel()
     super.onDestroy()
+  }
+
+  private fun resolveForegroundServiceType(requestedMic: Boolean): Int {
+    var type = ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE
+    if (
+        requestedMic &&
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.R &&
+            checkSelfPermission(Manifest.permission.RECORD_AUDIO) ==
+                PackageManager.PERMISSION_GRANTED
+    ) {
+      type = type or ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
+    }
+    return type
   }
 
   private fun createNotificationChannel() {
@@ -101,8 +163,8 @@ class StreamingService : Service() {
     getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
   }
 
-  private fun createNotification(): Notification {
-    val pendingIntent =
+  private fun createNotification(customBody: String?): Notification {
+    val openIntent =
         PendingIntent.getActivity(
             this,
             0,
@@ -112,33 +174,82 @@ class StreamingService : Service() {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
 
+    val stopIntent =
+        PendingIntent.getService(
+            this,
+            1,
+            Intent(this, StreamingService::class.java).apply {
+              `package` = packageName
+              action = ACTION_USER_STOP_ALL
+            },
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+
+    val bodyText = customBody?.takeIf { it.isNotBlank() } ?: getString(R.string.notification_body)
+
     return NotificationCompat.Builder(this, CHANNEL_ID)
         .setContentTitle(getString(R.string.notification_title))
-        .setContentText(getString(R.string.notification_body))
+        .setContentText(bodyText)
         .setSmallIcon(R.drawable.ic_notification)
         .setOngoing(true)
-        .setContentIntent(pendingIntent)
+        .setOnlyAlertOnce(true)
+        .setContentIntent(openIntent)
+        .addAction(
+            android.R.drawable.ic_media_pause,
+            getString(R.string.notification_action_stop),
+            stopIntent,
+        )
         .setPriority(NotificationCompat.PRIORITY_LOW)
         .setCategory(NotificationCompat.CATEGORY_SERVICE)
         .build()
   }
 
-  private fun acquireWakeLock() {
-    if (wakeLock == null) {
-      val powerManager = getSystemService(Context.POWER_SERVICE) as PowerManager
-      wakeLock =
-          powerManager.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, WAKELOCK_TAG).apply {
-            acquire(WAKELOCK_TIMEOUT_MS)
+  private fun acquireAndMaintainLocks() {
+    val powerManager = getSystemService(Context.POWER_SERVICE) as PowerManager
+    val currentWake =
+        wakeLock
+            ?: powerManager.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, WAKELOCK_TAG).also {
+              it.setReferenceCounted(false)
+              wakeLock = it
+            }
+    currentWake.acquire(WAKELOCK_SLICE_MS)
+
+    if (wifiLock == null) {
+      val wifiManager = applicationContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager
+      val mode =
+          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            WifiManager.WIFI_MODE_FULL_LOW_LATENCY
+          } else {
+            @Suppress("DEPRECATION") WifiManager.WIFI_MODE_FULL_HIGH_PERF
+          }
+      wifiLock =
+          wifiManager?.createWifiLock(mode, WIFILOCK_TAG)?.apply {
+            setReferenceCounted(false)
+            runCatching { acquire() }
+          }
+    }
+
+    if (renewJob?.isActive != true) {
+      renewJob =
+          serviceScope.launch {
+            while (isActive) {
+              delay(WAKELOCK_RENEW_INTERVAL_MS)
+              runCatching { wakeLock?.acquire(WAKELOCK_SLICE_MS) }
+            }
           }
     }
   }
 
-  private fun releaseWakeLock() {
+  private fun releaseLocks() {
+    renewJob?.cancel()
+    renewJob = null
     wakeLock?.let {
-      if (it.isHeld) {
-        it.release()
-      }
+      if (it.isHeld) runCatching { it.release() }
     }
     wakeLock = null
+    wifiLock?.let {
+      if (it.isHeld) runCatching { it.release() }
+    }
+    wifiLock = null
   }
 }

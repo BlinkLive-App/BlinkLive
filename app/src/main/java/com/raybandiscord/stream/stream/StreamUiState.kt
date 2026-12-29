@@ -4,6 +4,11 @@ import android.graphics.Bitmap
 import com.meta.wearable.dat.camera.types.StreamState
 import com.meta.wearable.dat.camera.types.VideoQuality
 import com.meta.wearable.dat.core.session.DeviceSessionState
+import com.raybandiscord.stream.chat.ChatConnectionStatus
+import com.raybandiscord.stream.chat.TwitchChatUiMessage
+import com.raybandiscord.stream.twitch.TwitchPublishStatus
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
 
 data class StreamUiState(
     val sessionState: DeviceSessionState = DeviceSessionState.IDLE,
@@ -27,8 +32,29 @@ data class StreamUiState(
     val showCameraPermissionDialog: Boolean = false,
     val isDatAppUpdateRequired: Boolean = false,
     val isStartingStream: Boolean = false,
-    /** Intento de conexión en curso, empezando en 1. */
+    /** Intento de conexión inicial en curso, empezando en 1. */
     val connectionAttempt: Int = 1,
+    /** Reconexión automática en curso tras un corte con el móvil en el bolsillo. */
+    val isAutoReconnecting: Boolean = false,
+    val autoReconnectAttempt: Int = 0,
+    /** Exención de batería para emitir con pantalla apagada sin cierres del sistema. */
+    val isBatteryOptimizationIgnored: Boolean = true,
+    /** Estado de emisión directa a Twitch / RTMP sin ordenador. */
+    val twitchStatus: TwitchPublishStatus = TwitchPublishStatus.IDLE,
+    val twitchReconnectAttempt: Int = 0,
+    val twitchLiveSeconds: Long = 0L,
+    val twitchErrorMessage: String? = null,
+    val isMicMuted: Boolean = false,
+    val usingBluetoothMic: Boolean = false,
+    val hasSavedStreamKey: Boolean = false,
+    val twitchChannel: String = "",
+    val rtmpIngestUrl: String = "rtmps://live.twitch.tv:443/app",
+    /** Estado del chat de Twitch al oído (TTS en las gafas). */
+    val chatStatus: ChatConnectionStatus = ChatConnectionStatus.DISCONNECTED,
+    val chatTtsEnabled: Boolean = true,
+    val chatTtsReady: Boolean = false,
+    val chatMessages: ImmutableList<TwitchChatUiMessage> = persistentListOf(),
+    val chatErrorMessage: String? = null,
 ) {
   val hasSession: Boolean
     get() =
@@ -49,6 +75,21 @@ data class StreamUiState(
   val hasStream: Boolean
     get() = streamState != StreamState.STOPPED && streamState != StreamState.CLOSED
 
+  val isTwitchLiveOrConnecting: Boolean
+    get() =
+        twitchStatus == TwitchPublishStatus.CONNECTING ||
+            twitchStatus == TwitchPublishStatus.LIVE ||
+            twitchStatus == TwitchPublishStatus.RECONNECTING
+
+  val isTwitchLive: Boolean
+    get() = twitchStatus == TwitchPublishStatus.LIVE
+
+  val isChatConnected: Boolean
+    get() =
+        chatStatus == ChatConnectionStatus.CONNECTED ||
+            chatStatus == ChatConnectionStatus.CONNECTING ||
+            chatStatus == ChatConnectionStatus.RECONNECTING
+
   val isBusy: Boolean
     get() =
         sessionState == DeviceSessionState.STARTING ||
@@ -59,7 +100,7 @@ data class StreamUiState(
             streamState == StreamState.STOPPING
 
   val keepScreenOn: Boolean
-    get() = isStreaming || hasStream || isWifiServerEnabled
+    get() = isCleanDiscordMode || ((isStreaming || hasStream) && !isPocketBlackoutMode)
 
   val browserUrl: String?
     get() = wifiIpAddress?.let { "http://$it:$wifiPort/" }

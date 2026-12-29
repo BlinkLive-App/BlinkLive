@@ -1,74 +1,80 @@
 # BlinkLive (Android)
 
-> **Versión de prueba.** Ya se ha visto el vídeo en directo con unas gafas reales. El uso prolongado, Discord y OBS están pendientes de comprobar.
+Transmite en directo lo que ven tus **Ray-Ban Meta Gen 3** desde tu móvil Android, con la **pantalla apagada en el bolsillo**, reconexión automática, **emisión directa a Twitch con sonido (sin ordenador)**, **chat de Twitch al oído por voz (TTS)**, Discord móvil y OBS por Wi-Fi.
 
-Aplicación Android nativa (Kotlin + Jetpack Compose) construida con el **Meta Wearables Device Access Toolkit (DAT) v1.2.0** para transmitir la cámara POV de tus **Ray-Ban Meta Gen 3** en:
+Construida en Kotlin + Jetpack Compose sobre **Meta Wearables Device Access Toolkit (DAT) v1.2.0**.
 
-1. **Discord Android (100% móvil):** mediante el **Modo Limpio Discord** (pantalla completa inmersiva sin botones ni barras) usando la opción *"Compartir pantalla → Una sola app"* de Discord.
-2. **OBS Studio / Discord de PC (Wi-Fi local):** mediante el servidor **MJPEG HTTP** integrado en el propio móvil, sin cables ni servicios externos.
+---
+
+## Qué puedes hacer con BlinkLive
+
+1. **Móvil en el bolsillo con pantalla apagada y reconexión sola:** motor en segundo plano con bloqueo de red de baja latencia, control desde la pantalla de bloqueo y reconexión automática si hay un microcorte Bluetooth o si pasas de Wi-Fi a 4G/5G en la calle.
+2. **Twitch directo con sonido (sin PC):** introduce tu canal y tu clave de transmisión una sola vez (se guarda cifrada con Android Keystore AES-256-GCM), pulsa **«Emitir en Twitch»** y sal en directo con vídeo H.264 por hardware y audio AAC del micrófono de tus gafas o del móvil. Incluye opción de servidor RTMP/RTMPS personalizado.
+3. **Chat de Twitch al oído (voz TTS en las gafas):** escucha en tiempo real lo que escriben tus espectadores por los altavoces de las gafas sin sacar el móvil del bolsillo, con filtro automático contra bots, comandos `!` y enlaces largos.
+4. **Discord Android (100 % móvil):** **Modo Limpio Discord** a pantalla completa sin botones ni barras usando *"Compartir pantalla → Una sola app"*.
+5. **OBS Studio / PC por Wi-Fi local:** servidor **MJPEG HTTP** integrado en el móvil sin cables ni servicios externos.
+6. **Fácil para todos:** guía interactiva al abrirla por primera vez, **actualización en 1 toque** desde Releases oficiales y **15 idiomas** con cambio instantáneo **EN ↔ Sistema**.
 
 ---
 
 ## Requisitos previos
 
 - Móvil Android **12 o superior** (`minSdk 31`).
-- Gafas **Ray-Ban Meta Gen 3** (también compatible con otros modelos soportados por Meta DAT) emparejadas con la app **Meta AI**.
+- Gafas **Ray-Ban Meta Gen 3** (o modelos compatibles con Meta DAT) emparejadas con la app **Meta AI**.
 - **Modo Desarrollador activado en Meta AI:**
   1. Abre la app **Meta AI**.
   2. Ve a **Ajustes → Información de la app**.
   3. Pulsa **5 veces** sobre el número de versión.
   4. Activa el interruptor **Modo Desarrollador**.
-- **Cuenta de desarrollador verificada:** desde el 9 de diciembre de 2026 Meta la exige para activar el Modo Desarrollador. En el [Wearables Developer Center](https://wearables.developer.meta.com/docs/develop/verification/), verifica tu identidad en **Team → Verification** y vincula la cuenta que usas en Meta AI en **Team → Members → Connect**.
+- **Cuenta de desarrollador verificada:** en el [Wearables Developer Center](https://wearables.developer.meta.com/docs/develop/verification/), verifica tu identidad en **Team → Verification** y vincula la cuenta que usas en Meta AI en **Team → Members → Connect**.
 
 ---
 
-## Instalar la app
+## Instalar y actualizar la app
 
 1. En el móvil, abre [Releases](https://github.com/BlinkLive-App/BlinkLive/releases) y descarga el archivo `.apk` más reciente.
-2. Ábrelo y acepta la instalación. Si Android te lo pide, permite *"Instalar apps desconocidas"*.
+2. Ábrelo y acepta la instalación.
+3. Para futuras versiones, pulsa el botón **Actualizar** dentro de la propia app para descargar e instalar nuevas versiones con un toque.
 
 ---
+
+## Cómo emitir en Twitch directo (con sonido y chat al oído)
+
+1. Al abrir BlinkLive por primera vez, sigue la guía rápida y pulsa **Permitir** en el aviso de batería para poder llevar el móvil con la pantalla apagada en el bolsillo sin cortes.
+2. Conecta la app con **Meta AI** y ponte tus gafas.
+3. Pulsa **Emitir en Twitch**:
+   - Escribe el nombre de tu canal (por ejemplo `tu_canal`).
+   - Pega tu **Clave de transmisión (Stream Key)** de Twitch (solo hace falta la primera vez).
+   - Deja activado **Chat de Twitch al oído** si quieres escuchar los mensajes del chat por voz en tus gafas (puedes pulsar **Probar voz** antes de salir).
+4. Pulsa **Emitir ahora en Twitch**, concede permiso de micrófono y bloquea la pantalla del móvil tranquilo. Si necesitas parar sin desbloquear el móvil, pulsa **Detener** en la notificación de BlinkLive.
+
+---
+
 ## Cómo transmitir en Discord Android
 
-1. Abre **BlinkLive**, concede los permisos de Bluetooth y pulsa **Conectar con Meta AI** (la primera vez se abrirá Meta AI para autorizar la app).
-2. Ponte tus **Ray-Ban Meta Gen 3** y pulsa **Iniciar transmisión**. Si te pide permiso de cámara en Meta AI, acéptalo.
-3. Abre **Discord**, únete a tu llamada o canal de voz y pulsa **Compartir pantalla**.
-   - En **Android 14 o superior**, elige **"Una sola app"** y selecciona **BlinkLive** (así tus amigos no verán tus notificaciones ni otras apps).
-4. Vuelve a **BlinkLive** y pulsa **Modo Limpio Discord** para ocultar controles y barras. Toca la pantalla una vez si necesitas volver a mostrar los controles.
-   - *Consejo de audio:* en Discord móvil elige tus gafas como dispositivo de audio Bluetooth para usar su micrófono y altavoces.
+1. Conecta tus gafas y pulsa **Iniciar vista de gafas**.
+2. Abre **Discord**, entra en tu canal de voz y pulsa **Compartir pantalla** (en Android 14+ elige **"Una sola app"** → **BlinkLive**).
+3. Vuelve a **BlinkLive** y entra en **Modo Limpio Discord** para ocultar todos los controles. Toca la pantalla una vez cuando quieras volver a verlos.
 
 ---
 
-## Cómo transmitir en OBS Studio y Discord de PC (Wi-Fi local)
+## Cómo transmitir en OBS Studio / PC (Wi-Fi local)
 
-1. Conecta el móvil y el PC a la **misma red Wi-Fi** (o usa el punto de acceso del móvil).
-2. Dentro de la app pulsa el icono de **Wi-Fi / OBS** y activa el servidor.
-3. Copia la URL mostrada (por ejemplo `http://<IP>:8080/`).
-4. En **OBS Studio**:
-   - Añade **Fuentes → Navegador** y pega la URL (recomendado ajustar ancho/alto a `504×896` o `720×1280`, o según la rotación).
-   - *(Alternativa)* Usa `http://<IP>:8080/stream` en una Fuente Multimedia / VLC.
-   - Pulsa **Iniciar cámara virtual** en OBS.
-5. En **Discord de PC**, ve a *Ajustes → Voz y vídeo → Cámara* y selecciona **OBS Virtual Camera**.
-6. *(Opcional)* Pulsa **Modo Pantalla Negra (ahorro OBS)** en el móvil para apagar casi por completo la pantalla OLED mientras sigues emitiendo por Wi-Fi.
+1. Conecta el móvil y el PC a la misma red Wi-Fi (o al punto de acceso del móvil).
+2. Pulsa el icono de **Wi-Fi / OBS** y activa el servidor.
+3. En **OBS Studio**, añade **Fuentes → Navegador** con la URL mostrada (`http://<IP>:8080/`) o una fuente multimedia con `http://<IP>:8080/stream`.
 
 ---
 
 ## Simulador (probar sin gafas)
 
-Tanto en la pantalla de inicio como en la pantalla principal tienes un botón de **Simulador (sin gafas)** basado en `MockDeviceKit` de Meta. Permite activar unas Ray-Ban Meta virtuales y usar la cámara del móvil o un vídeo local H.265/HEVC para probar el Modo Limpio y el servidor Wi-Fi de OBS.
+Incluye un modo **Simulador (sin gafas)** basado en `MockDeviceKit` para probar la emisión con la cámara del móvil o un vídeo local H.265/HEVC antes de conectar unas gafas físicas.
 
 ---
 
-## Credenciales para distribución fuera del Modo Desarrollador
+## Idiomas incluidos
 
-En **Modo Desarrollador** de Meta AI la app funciona con los valores `"0"` en `local.properties`:
-
-```properties
-mwdat_application_id=0
-mwdat_client_token=0
-```
-
-Si en el futuro registras tu app en el [Meta Wearables Developer Center](https://wearables.developer.meta.com/), sustituye esos dos valores en `local.properties` y vuelve a compilar.
+Autodetección del idioma del móvil, botón rápido **EN ↔ Sistema** y selector manual para 15 idiomas: Español, English, 简体中文, 日本語, 한국어, Deutsch, Français, Português, हिन्दी, العربية (RTL), Русский, Italiano, Bahasa Indonesia, Türkçe y Polski.
 
 ---
 
@@ -88,4 +94,4 @@ El APK queda en `app/build/outputs/apk/debug/app-debug.apk`.
 
 Código visible para uso personal y no comercial, con atribución obligatoria. Consulta [LICENSE](LICENSE).
 
-Proyecto independiente, sin relación con Meta, Ray-Ban ni Discord. Sus marcas pertenecen a sus propietarios.
+Proyecto independiente, sin relación con Meta, Ray-Ban, Twitch ni Discord. Sus marcas pertenecen a sus propietarios.
